@@ -1,0 +1,113 @@
+package net.adeptstack.utils;
+
+import com.simibubi.create.content.contraptions.Contraption;
+import com.simibubi.create.content.contraptions.behaviour.MovementContext;
+import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+import com.simibubi.create.content.trains.entity.Train;
+import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
+import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
+import net.adeptstack.registry.TrainUtilitiesBuilderTransformers;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.apache.commons.lang3.tuple.MutablePair;
+
+public class TrainDoorHelper {
+
+    /** Remaining ticks of the closing animation, stored per door in its MovementContext. */
+    public static final String CLOSING_TICKS = "TrainUtilitiesClosingTicks";
+    /** Last known open state of a door, used to detect the moment it starts closing. */
+    public static final String WAS_OPEN = "TrainUtilitiesWasOpen";
+
+    /** Extra ticks added to the animation duration to cover block state sync to the clients. */
+    public static final int SYNC_BUFFER_TICKS = 3;
+    /** Failsafe: never block a departure for longer than this, e.g. if a door is stuck open. */
+    public static final int MAX_HOLD_TICKS = 200;
+    /** Ticks a close request stays active after the last departure attempt. */
+    public static final int REQUEST_LINGER_TICKS = 10;
+    /** Below this the train counts as standing still (same threshold Create uses for its doors). */
+    public static final double MOVING_THRESHOLD = 1 / 128f;
+
+    /**
+     * @return how many ticks the closing animation of the given door takes
+     */
+    public static int getCloseDuration(BlockState state) {
+        float speed = TrainUtilitiesBuilderTransformers
+                .GetSlidingDoorProperties(TrainSlidingDoorBlockEntity.getDoorSoundValue(state))
+                .GetSpeed();
+        if (speed <= 0)
+            return SYNC_BUFFER_TICKS;
+        return Mth.ceil(1f / speed) + SYNC_BUFFER_TICKS;
+    }
+
+    /**
+     * @return whether any carriage of the train still has a sliding door that is open or in the
+     *         middle of its closing animation. Always false on the client, departures are held
+     *         server side only.
+     */
+    public static boolean hasUnclosedDoors(Train train) {
+        if (train.carriages == null)
+            return false;
+
+        for (Carriage carriage : train.carriages) {
+            if (carriage == null)
+                continue;
+            CarriageContraptionEntity entity = carriage.anyAvailableEntity();
+            if (entity == null)
+                continue;
+            if (entity.level().isClientSide())
+                return false;
+
+            Contraption contraption = entity.getContraption();
+            if (contraption == null)
+                continue;
+
+            for (MutablePair<StructureTemplate.StructureBlockInfo, MovementContext> actor : contraption.getActors()) {
+                MovementContext context = actor.right;
+                if (context == null || context.localPos == null)
+                    continue;
+
+                StructureTemplate.StructureBlockInfo info = contraption.getBlocks()
+                        .get(context.localPos);
+                if (info == null || !(info.state().getBlock() instanceof TrainSlidingDoorBlock))
+                    continue;
+
+                if (TrainSlidingDoorBlockEntity.isOpen(info.state()))
+                    return true;
+                if (context.data.getInt(CLOSING_TICKS) > 0)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return whether the train this door belongs to wants to depart and therefore needs the door shut
+     */
+    public static boolean isDoorCloseRequested(MovementContext context) {
+        if (!(context.contraption.entity instanceof CarriageContraptionEntity cce))
+            return false;
+        Carriage carriage = cce.getCarriage();
+        if (carriage == null || carriage.train == null)
+            return false;
+        return carriage.train instanceof TrainDoorHold hold && hold.trainutilities$isDoorCloseRequested();
+    }
+
+    /**
+     * Keeps track of the remaining closing animation of a door, so the server knows when it is
+     * safe to move the train. Has to run before the door state is updated in the same tick.
+     */
+    public static void trackClosingAnimation(MovementContext context, BlockState state, boolean open) {
+        boolean wasOpen = context.data.getBoolean(WAS_OPEN);
+        if (wasOpen != open) {
+            context.data.putBoolean(WAS_OPEN, open);
+            context.data.putInt(CLOSING_TICKS, open ? 0 : getCloseDuration(state));
+        }
+
+        int closing = context.data.getInt(CLOSING_TICKS);
+        if (closing > 0)
+            context.data.putInt(CLOSING_TICKS, closing - 1);
+    }
+}

@@ -7,7 +7,9 @@
   ],
   "mixins": [
     "ContraptionControlsMovingInteractionMixin",
-    "ContraptionAccessorMixin"
+    "ContraptionAccessorMixin",
+    "TrainDoorHoldMixin",
+    "NavigationDoorHoldMixin"
   ],
   "injectors": {
     "defaultRequire": 1
