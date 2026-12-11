@@ -7,10 +7,10 @@ import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import net.adeptstack.Main;
+import net.adeptstack.api.TrainDoorBuilder;
+import net.adeptstack.api.TrainDoorsAPI;
 import net.adeptstack.behaviour.doorBlock.DoorBlockMovementBehaviour;
 import net.adeptstack.behaviour.doorBlock.DoorBlockMovingInteraction;
-import net.adeptstack.behaviour.slidingDoor.TrainSlidingDoorMovementBehaviour;
-import net.adeptstack.behaviour.slidingDoor.TrainSlidingDoorMovingInteraction;
 import net.adeptstack.blocks.panelBlocks.IsoWallBlock;
 import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockCH;
 import net.adeptstack.utils.DoorSettings;
@@ -28,7 +28,6 @@ import net.minecraft.world.level.material.MapColor;
 
 import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.interactionBehaviour;
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
-import static com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock.GLASS_SET_TYPE;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 import static net.adeptstack.Main.REGISTRATE;
 import static net.adeptstack.registry.ModTabs.TRAINUTILS_TAB;
@@ -182,44 +181,21 @@ public class TrainUtilitiesBuilderTransformers {
                 .register();
     }
 
-    public static <B extends TrainSlidingDoorBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> slidingDoor(String type) {
-        return b -> b.initialProperties(() -> Blocks.OAK_DOOR) // for villager AI..
-                .properties(p -> p.strength(3.0F, 6.0F))
-                .transform(pickaxeOnly())
-                .onRegister(interactionBehaviour(new TrainSlidingDoorMovingInteraction()))
-                .onRegister(movementBehaviour(new TrainSlidingDoorMovementBehaviour(type)))
-                .tag(BlockTags.DOORS)
-                .tag(ModTags.AllBlockTags.DOORS.tag)
-                .tag(AllTags.AllBlockTags.NON_DOUBLE_DOOR.tag)
-                .loot((lr, block) -> lr.add(block, lr.createDoorTable(block)))
-                .item()
-                .tag(ItemTags.DOORS)
-                .tag(ModTags.AllItemTags.DOORS.tag)
-                .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
-                .tab(ModTabs.DOORS_TAB.getKey())
-                .build();
-    }
-
     public static BlockEntry<TrainSlidingDoorBlock> TrainSlidingDoor(String type, boolean folds, MapColor colour) {
-        return REGISTRATE.block("door_" + type, p -> new TrainSlidingDoorBlock(p, GLASS_SET_TYPE.get(), folds, false, GetDefaultDoorSettings(type)))
-                .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
-                .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
-                .addLayer(() -> RenderType::cutoutMipped)
-                .transform(TrainUtilitiesBuilderTransformers.slidingDoor(type))
-                .properties(BlockBehaviour.Properties::noOcclusion)
-                .register();
+        return trainDoor(type, folds, colour).register();
     }
 
     public static BlockEntry<TrainSlidingDoorBlock> TintedTrainSlidingDoor(String type, boolean folds, MapColor colour) {
-        return REGISTRATE.block("door_" + type, p -> new TrainSlidingDoorBlock(p, GLASS_SET_TYPE.get(), folds, true, GetDefaultDoorSettings(type)))
-                .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
-                .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
-                // semi transparent glass needs the translucent layer, cutout drops every pixel below 50 % alpha
-                // and the glass would be fully clear (the renderer draws these doors translucent as well)
-                .addLayer(() -> RenderType::translucent)
-                .transform(TrainUtilitiesBuilderTransformers.slidingDoor(type))
-                .properties(BlockBehaviour.Properties::noOcclusion)
-                .register();
+        return trainDoor(type, folds, colour).tintedGlass().register();
+    }
+
+    /** Our own doors go through the same builder as the doors of addons. */
+    private static TrainDoorBuilder trainDoor(String type, boolean folds, MapColor colour) {
+        TrainDoorBuilder builder = TrainDoorsAPI.slidingDoor(REGISTRATE, "door_" + type)
+                .defaultSettings(GetDefaultDoorSettings(type))
+                .color(colour)
+                .tab(ModTabs.DOORS_TAB.getKey());
+        return folds ? builder.folding() : builder;
     }
 
     /**

@@ -5,6 +5,7 @@ import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import net.adeptstack.client.ClientWrapper;
 import net.adeptstack.utils.DoorSettings;
 import net.adeptstack.utils.PlacementUtils;
+import net.adeptstack.registry.DoorBlockEntityTypes;
 import net.adeptstack.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,6 +35,8 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
         super(properties, type, isFolding);
         this.tintedGlass = tintedGlass;
         this.defaultSettings = defaultSettings;
+        // every door, ours and those of addons, has to be a valid block of the door block entity types
+        DoorBlockEntityTypes.addDoor(this);
     }
 
     public boolean hasTintedGlass() {

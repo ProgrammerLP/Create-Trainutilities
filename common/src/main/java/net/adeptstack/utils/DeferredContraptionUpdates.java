@@ -2,6 +2,7 @@ package net.adeptstack.utils;
 
 import com.simibubi.create.content.contraptions.Contraption;
 import net.adeptstack.Main;
+import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,8 +27,10 @@ public interface DeferredContraptionUpdates {
         ((DeferredContraptionUpdates) contraption).trainutilities$requestColliderUpdate();
     }
 
-    /** @return whether a block change to this state may be deferred: only for doors of this mod */
+    /** @return whether a block change to this state may be deferred: only for doors of this mod and its addons */
     static boolean shouldDefer(BlockState state) {
+        if (state.getBlock() instanceof TrainSlidingDoorBlock)
+            return true;
         return state.getBlock() instanceof DoorBlock
                 && Main.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
     }

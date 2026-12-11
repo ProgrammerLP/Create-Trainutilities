@@ -12,7 +12,8 @@
     "TrainDoorHoldMixin",
     "NavigationDoorHoldMixin",
     "ContraptionDeferredUpdatesMixin",
-    "AbstractContraptionEntityFlushMixin"
+    "AbstractContraptionEntityFlushMixin",
+    "BlockEntityTypeAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
