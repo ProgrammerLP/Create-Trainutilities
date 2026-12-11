@@ -96,8 +96,8 @@ public class TrainDoorHelper {
 
     /**
      * Keeps track of the remaining closing animation of a door, so the server knows when it is
-     * safe to move the train. Has to run before the door state is updated in the same tick, and only for
-     * the lower half of the door.
+     * safe to move the train. Has to run after the door state was updated in the same tick, with the current
+     * state, so a door that starts closing counts as closing in that very tick. Only for the lower half.
      */
     public static void trackClosingAnimation(MovementContext context, boolean open) {
         boolean wasOpen = context.data.getBoolean(WAS_OPEN);

@@ -63,10 +63,12 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
             // the lower half operates both halves of the door, see toggleDoor
             if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
                 return;
-            TrainDoorHelper.trackClosingAnimation(context, open);
             boolean shouldOpen = shouldOpen(context);
             tickOpen(context, open, shouldOpen);
             tickAutoClose(context, open, shouldOpen);
+            // after this tick's changes: a door that just started closing has to count as closing right away,
+            // otherwise the train sees "closed and not closing" for one tick and leaves without waiting
+            TrainDoorHelper.trackClosingAnimation(context, isOpenNow(context));
             return;
         }
 
@@ -82,6 +84,12 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
         if (wasSettled && !sdbe.animation.settled() && shouldPlaySound(context, state))
             DoorSoundPlayer.playDoorSound(context.world, context.position, settings,
                     TrainSlidingDoorBlock.getDefaultSettings(state), open);
+    }
+
+    private static boolean isOpenNow(MovementContext context) {
+        StructureTemplate.StructureBlockInfo info = context.contraption.getBlocks()
+                .get(context.localPos);
+        return info != null && TrainSlidingDoorBlockEntity.isOpen(info.state());
     }
 
     /** Only one door of a double door plays the sound. */
