@@ -41,11 +41,13 @@ import java.util.Map;
 public class DoorSoundRegistry extends SimpleJsonResourceReloadListener {
 
     public static final String DIRECTORY = "train_door_sounds";
-    public static final DoorSoundRegistry INSTANCE = new DoorSoundRegistry();
 
     private static final Gson GSON = new GsonBuilder().create();
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_SORT = 1000;
+
+    // has to come after GSON: static fields are initialized in order, and the constructor passes GSON on
+    public static final DoorSoundRegistry INSTANCE = new DoorSoundRegistry();
 
     private Map<ResourceLocation, DoorSoundDefinition> definitions = Map.of();
     private List<DoorSoundDefinition> sorted = List.of();
