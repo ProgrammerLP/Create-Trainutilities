@@ -214,7 +214,9 @@ public class TrainUtilitiesBuilderTransformers {
         return REGISTRATE.block("door_" + type, p -> new TrainSlidingDoorBlock(p, GLASS_SET_TYPE.get(), folds, true, GetDefaultDoorSettings(type)))
                 .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
                 .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
-                .addLayer(() -> RenderType::cutoutMipped)
+                // semi transparent glass needs the translucent layer, cutout drops every pixel below 50 % alpha
+                // and the glass would be fully clear (the renderer draws these doors translucent as well)
+                .addLayer(() -> RenderType::translucent)
                 .transform(TrainUtilitiesBuilderTransformers.slidingDoor(type))
                 .properties(BlockBehaviour.Properties::noOcclusion)
                 .register();
