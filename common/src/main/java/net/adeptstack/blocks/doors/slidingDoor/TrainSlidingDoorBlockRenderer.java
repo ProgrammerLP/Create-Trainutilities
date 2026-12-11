@@ -49,9 +49,12 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
         float value = be.animation.getValue(partialTicks);
         float value2 = Mth.clamp(value * 10, 0, 1);
 
-        // tinted glass needs blending, cutout would drop its pixels or draw them fully opaque (black)
+        // Tinted glass needs blending, cutout would drop its pixels or draw them fully opaque (black).
+        // Not RenderType.translucent(): with Fabulous graphics that one draws into the translucent target,
+        // which Minecraft clears right after block entities are drawn, so the door would be invisible.
+        // translucentMovingBlock is what vanilla uses for moving glass on pistons, it works in every mode.
         RenderType renderType = ((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass()
-                ? RenderType.translucent() : RenderType.cutoutMipped();
+                ? RenderType.translucentMovingBlock() : RenderType.cutoutMipped();
         VertexConsumer vb = buffer.getBuffer(renderType);
         // plain numbers instead of Vec3s, this runs every frame for every door on a visible train
         float slide = value * value * 13 / 16f;

@@ -1,6 +1,5 @@
 package net.adeptstack.ui.controls;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -12,13 +11,19 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.BooleanSupplier;
 
 /**
- * Icon button for one door sound in the door settings screen, outlined while it is the selected one.
+ * One door sound in the door settings screen, drawn like an inventory slot. Outlined while it is the selected one.
  */
 public class DoorSoundButton extends Button {
 
+    public static final int SIZE = 18;
     /** Shown for sound definitions without an icon, or with an icon texture that does not exist. */
     public static final ResourceLocation FALLBACK_ICON = new ResourceLocation("minecraft", "textures/item/bell.png");
-    private static final int SELECTED_COLOR = 0xFFFFFF55;
+
+    private static final int SLOT_COLOR = 0xFF8B8B8B;
+    private static final int SLOT_SHADOW = 0xFF373737;
+    private static final int SLOT_LIGHT = 0xFFFFFFFF;
+    private static final int HOVER_COLOR = 0x80FFFFFF;
+    private static final int SELECTED_COLOR = 0xFFFFDD55;
 
     /** Null for a sound this client does not know, a question mark is shown instead. */
     @Nullable
@@ -26,7 +31,7 @@ public class DoorSoundButton extends Button {
     private final BooleanSupplier selected;
 
     public DoorSoundButton(int x, int y, @Nullable ResourceLocation icon, Component tooltip, BooleanSupplier selected, OnPress onPress) {
-        super(x, y, 20, 20, Component.empty(), onPress, DEFAULT_NARRATION);
+        super(x, y, SIZE, SIZE, Component.empty(), onPress, DEFAULT_NARRATION);
         this.icon = icon;
         this.selected = selected;
         setTooltip(Tooltip.create(tooltip));
@@ -34,27 +39,25 @@ public class DoorSoundButton extends Button {
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-        RenderSystem.enableBlend();
-        RenderSystem.enableDepthTest();
-        guiGraphics.blitNineSliced(WIDGETS_LOCATION, getX(), getY(), getWidth(), getHeight(), 20, 4, 200, 20, 0, getButtonTextureY());
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        int x = getX();
+        int y = getY();
+        // inventory slot: dark edge top and left, light edge bottom and right
+        guiGraphics.fill(x, y, x + SIZE, y + SIZE, SLOT_COLOR);
+        guiGraphics.fill(x, y, x + SIZE - 1, y + 1, SLOT_SHADOW);
+        guiGraphics.fill(x, y, x + 1, y + SIZE - 1, SLOT_SHADOW);
+        guiGraphics.fill(x + 1, y + SIZE - 1, x + SIZE, y + SIZE, SLOT_LIGHT);
+        guiGraphics.fill(x + SIZE - 1, y + 1, x + SIZE, y + SIZE, SLOT_LIGHT);
 
         if (icon != null)
-            guiGraphics.blit(icon, getX() + 2, getY() + 2, 16, 16, 0, 0, 16, 16, 16, 16);
+            guiGraphics.blit(icon, x + 1, y + 1, 16, 16, 0, 0, 16, 16, 16, 16);
         else
-            guiGraphics.drawCenteredString(Minecraft.getInstance().font, "?", getX() + getWidth() / 2, getY() + 6, 0xFFFFFF);
+            guiGraphics.drawCenteredString(Minecraft.getInstance().font, "?", x + SIZE / 2, y + 5, 0xFFFFFF);
 
-        if (selected.getAsBoolean())
-            guiGraphics.renderOutline(getX(), getY(), getWidth(), getHeight(), SELECTED_COLOR);
-    }
-
-    private int getButtonTextureY() {
-        int i = 1;
-        if (!this.active)
-            i = 0;
-        else if (this.isHoveredOrFocused())
-            i = 2;
-        return 46 + i * 20;
+        if (isHoveredOrFocused())
+            guiGraphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, HOVER_COLOR);
+        if (selected.getAsBoolean()) {
+            guiGraphics.renderOutline(x, y, SIZE, SIZE, SELECTED_COLOR);
+            guiGraphics.renderOutline(x + 1, y + 1, SIZE - 2, SIZE - 2, SELECTED_COLOR);
+        }
     }
 }
