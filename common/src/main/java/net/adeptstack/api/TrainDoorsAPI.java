@@ -28,7 +28,8 @@ public final class TrainDoorsAPI {
     /**
      * Registers the models of a folding door, which are rendered as two swinging leaves.
      * <p>
-     * Client only: call it in the addon's client setup or earlier, before models are baked.
+     * Client only, and early: during mod construction on Forge, in the client initializer on Fabric. The models
+     * have to be known before Minecraft loads models, client setup on Forge can already be too late.
      *
      * @param door       registry name of the door block
      * @param leftModel  model of the left leaf, e.g. {@code myaddon:block/door_my_train/fold_left}
