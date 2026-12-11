@@ -1,5 +1,6 @@
 package net.adeptstack.ui.controls;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -48,9 +49,14 @@ public class DoorSoundButton extends Button {
         guiGraphics.fill(x + 1, y + SIZE - 1, x + SIZE, y + SIZE, SLOT_LIGHT);
         guiGraphics.fill(x + SIZE - 1, y + 1, x + SIZE, y + SIZE, SLOT_LIGHT);
 
-        if (icon != null)
+        if (icon != null) {
+            // without blending every pixel with any alpha is drawn fully opaque: semi transparent glass turns
+            // into a solid color and nearly invisible stray pixels at the edges become visible
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
             guiGraphics.blit(icon, x + 1, y + 1, 16, 16, 0, 0, 16, 16, 16, 16);
-        else
+            RenderSystem.disableBlend();
+        } else
             guiGraphics.drawCenteredString(Minecraft.getInstance().font, "?", x + SIZE / 2, y + 5, 0xFFFFFF);
 
         if (isHoveredOrFocused())
