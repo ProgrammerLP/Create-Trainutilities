@@ -12,11 +12,13 @@ import org.jetbrains.annotations.Nullable;
  * @param icon       texture shown on the button, null for the generic one
  * @param openSound  sound event played while opening, null if this definition has none
  * @param closeSound sound event played while closing, null if this definition has none
+ * @param openDuration  fixed length of the opening animation in ticks, null to use the length of the sound
+ * @param closeDuration fixed length of the closing animation in ticks, null to use the length of the sound
  * @param sort       position in the screen, lower comes first
  */
 public record DoorSoundDefinition(ResourceLocation id, Component name, @Nullable ResourceLocation icon,
                                   @Nullable ResourceLocation openSound, @Nullable ResourceLocation closeSound,
-                                  int sort) {
+                                  @Nullable Integer openDuration, @Nullable Integer closeDuration, int sort) {
 
     /** A definition without any sound means "no sound" and can be picked for both directions. */
     public boolean isSilent() {
@@ -31,5 +33,10 @@ public record DoorSoundDefinition(ResourceLocation id, Component name, @Nullable
     @Nullable
     public ResourceLocation sound(boolean open) {
         return open ? openSound : closeSound;
+    }
+
+    @Nullable
+    public Integer duration(boolean open) {
+        return open ? openDuration : closeDuration;
     }
 }

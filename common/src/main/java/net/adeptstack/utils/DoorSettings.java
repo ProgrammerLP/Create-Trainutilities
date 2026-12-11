@@ -12,47 +12,53 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * The sounds are keys of door sound definitions ({@code assets/<namespace>/train_door_sounds/<name>.json}).
  * Those can come from resource packs, so only clients resolve them, the server just stores the keys.
- * The duration is needed on both sides: clients animate with it, the server uses it for the door hold.
+ * The durations are the lengths of the opening and closing animation, they follow the length of the chosen sounds.
+ * Clients work them out when a sound is picked and send them along, because the server needs them for the door
+ * hold but cannot read sound files.
  */
-public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSound, int duration) {
+public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSound, int openDuration, int closeDuration) {
 
     public static final String NBT_KEY = "DoorSettings";
     public static final int MIN_DURATION = 5;
-    public static final int MAX_DURATION = 80;
+    public static final int MAX_DURATION = 100;
 
     /** Only used for blocks that are not one of our doors, which should never happen. */
-    public static final DoorSettings FALLBACK = new DoorSettings(Main.asResource("standard"), 7);
+    public static final DoorSettings FALLBACK = new DoorSettings(Main.asResource("standard"), 7, 7);
 
     public DoorSettings {
-        duration = Mth.clamp(duration, MIN_DURATION, MAX_DURATION);
+        openDuration = Mth.clamp(openDuration, MIN_DURATION, MAX_DURATION);
+        closeDuration = Mth.clamp(closeDuration, MIN_DURATION, MAX_DURATION);
     }
 
-    public DoorSettings(ResourceLocation sound, int duration) {
-        this(sound, sound, duration);
+    public DoorSettings(ResourceLocation sound, int openDuration, int closeDuration) {
+        this(sound, sound, openDuration, closeDuration);
     }
 
     public ResourceLocation sound(boolean open) {
         return open ? openSound : closeSound;
     }
 
-    /** Chase speed of a linear animation from 0 to 1 that takes {@link #duration} ticks. */
-    public float animationSpeed() {
-        return 1f / duration;
+    public int duration(boolean open) {
+        return open ? openDuration : closeDuration;
     }
 
-    public DoorSettings withSound(boolean open, ResourceLocation sound) {
-        return open ? new DoorSettings(sound, closeSound, duration) : new DoorSettings(openSound, sound, duration);
+    /** Chase speed of the linear animation towards open (1) or closed (0). */
+    public float animationSpeed(boolean opening) {
+        return 1f / duration(opening);
     }
 
-    public DoorSettings withDuration(int duration) {
-        return new DoorSettings(openSound, closeSound, duration);
+    /** @return these settings with the sound and animation duration of one direction replaced */
+    public DoorSettings with(boolean open, ResourceLocation sound, int duration) {
+        return open ? new DoorSettings(sound, closeSound, duration, closeDuration)
+                : new DoorSettings(openSound, sound, openDuration, duration);
     }
 
     public CompoundTag write() {
         CompoundTag tag = new CompoundTag();
         tag.putString("OpenSound", openSound.toString());
         tag.putString("CloseSound", closeSound.toString());
-        tag.putInt("Duration", duration);
+        tag.putInt("OpenDuration", openDuration);
+        tag.putInt("CloseDuration", closeDuration);
         return tag;
     }
 
@@ -69,15 +75,24 @@ public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSou
         CompoundTag tag = blockEntityData.getCompound(NBT_KEY);
         ResourceLocation open = parse(tag.getString("OpenSound"));
         ResourceLocation close = parse(tag.getString("CloseSound"));
-        int duration = tag.contains("Duration", Tag.TAG_ANY_NUMERIC) ? tag.getInt("Duration") : defaults.duration();
+        // early v4 development builds stored a single duration for both directions
+        int legacy = tag.contains("Duration", Tag.TAG_ANY_NUMERIC) ? tag.getInt("Duration") : -1;
         return new DoorSettings(open != null ? open : defaults.openSound(),
-                close != null ? close : defaults.closeSound(), duration);
+                close != null ? close : defaults.closeSound(),
+                readDuration(tag, "OpenDuration", legacy, defaults.openDuration()),
+                readDuration(tag, "CloseDuration", legacy, defaults.closeDuration()));
     }
 
     /** Like {@link #read}, but returns the defaults instead of null. */
     public static DoorSettings readOrDefault(@Nullable CompoundTag blockEntityData, DoorSettings defaults) {
         DoorSettings settings = read(blockEntityData, defaults);
         return settings != null ? settings : defaults;
+    }
+
+    private static int readDuration(CompoundTag tag, String key, int legacy, int fallback) {
+        if (tag.contains(key, Tag.TAG_ANY_NUMERIC))
+            return tag.getInt(key);
+        return legacy > 0 ? legacy : fallback;
     }
 
     @Nullable

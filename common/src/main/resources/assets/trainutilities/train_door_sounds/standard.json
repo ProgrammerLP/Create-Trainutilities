@@ -3,5 +3,7 @@
   "icon": "trainutilities:textures/item/door_andesite_alloy_window.png",
   "open": "minecraft:block.iron_door.open",
   "close": "minecraft:block.iron_door.close",
+  "open_duration": 7,
+  "close_duration": 7,
   "sort": 0
 }

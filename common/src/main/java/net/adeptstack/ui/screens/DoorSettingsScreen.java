@@ -3,12 +3,12 @@ package net.adeptstack.ui.screens;
 import net.adeptstack.client.doorSound.DoorSoundDefinition;
 import net.adeptstack.client.doorSound.DoorSoundPlayer;
 import net.adeptstack.client.doorSound.DoorSoundRegistry;
+import net.adeptstack.client.doorSound.SoundLengths;
 import net.adeptstack.ui.controls.DoorSoundButton;
 import net.adeptstack.utils.DoorSettings;
 import net.createmod.catnip.data.Iterate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -99,8 +99,6 @@ public class DoorSettingsScreen extends Screen {
         linkedBox.setTooltip(Tooltip.create(Component.translatable(LANG + "linked.tooltip")));
         addRenderableWidget(linkedBox);
 
-        addRenderableWidget(new DurationSlider(guiLeft + MARGIN + 1, y + 2, WINDOW_WIDTH - 2 * MARGIN - 2, 20,
-                toSliderValue(settings.duration())));
         y += SLIDER_ROW_HEIGHT;
 
         int buttonY = y + BOTTOM_HEIGHT - 28;
@@ -151,7 +149,8 @@ public class DoorSettingsScreen extends Screen {
         // a sound this client does not know, e.g. from a resource pack it does not have, stays visible and selected
         if (DoorSoundRegistry.INSTANCE.get(selected) == null)
             options.add(new DoorSoundDefinition(selected,
-                    Component.translatable(LANG + "unknown_sound", selected.toString()), null, null, null, Integer.MIN_VALUE));
+                    Component.translatable(LANG + "unknown_sound", selected.toString()), null, null, null, null, null,
+                    Integer.MIN_VALUE));
         for (DoorSoundDefinition definition : DoorSoundRegistry.INSTANCE.all())
             if (definition.supports(open))
                 options.add(definition);
@@ -169,11 +168,24 @@ public class DoorSettingsScreen extends Screen {
         if (linked) {
             for (boolean direction : Iterate.trueAndFalse)
                 if (option.supports(direction))
-                    settings = settings.withSound(direction, option.id());
+                    settings = settings.with(direction, option.id(), durationFor(option, direction));
         } else {
-            settings = settings.withSound(open, option.id());
+            settings = settings.with(open, option.id(), durationFor(option, open));
         }
         DoorSoundPlayer.playPreview(DoorSoundRegistry.INSTANCE.get(option.id()), open);
+    }
+
+    /** The animation takes as long as the sound plays, unless the definition fixes a duration. */
+    private int durationFor(DoorSoundDefinition option, boolean open) {
+        // a sound this client does not know keeps whatever duration it had
+        if (DoorSoundRegistry.INSTANCE.get(option.id()) == null)
+            return settings.duration(open);
+        Integer fixed = option.duration(open);
+        if (fixed != null)
+            return fixed;
+        ResourceLocation sound = option.sound(open);
+        int measured = sound == null ? -1 : SoundLengths.ticks(sound);
+        return measured > 0 ? measured : defaults.duration(open);
     }
 
     private void setLinked(boolean linked) {
@@ -181,8 +193,10 @@ public class DoorSettingsScreen extends Screen {
         if (!linked)
             return;
         DoorSoundDefinition open = DoorSoundRegistry.INSTANCE.get(settings.openSound());
-        if (open == null || open.supports(false))
-            settings = settings.withSound(false, settings.openSound());
+        if (open == null)
+            settings = settings.with(false, settings.openSound(), settings.closeDuration());
+        else if (open.supports(false))
+            settings = settings.with(false, open.id(), durationFor(open, false));
     }
 
     @Override
@@ -218,6 +232,8 @@ public class DoorSettingsScreen extends Screen {
         guiGraphics.drawString(font, Component.translatable(LANG + "open"), guiLeft + MARGIN + 1, openSection.headerY + 6, TEXT_COLOR, false);
         guiGraphics.drawString(font, Component.translatable(LANG + "close"), guiLeft + MARGIN + 1, closeSection.headerY + 6, TEXT_COLOR, false);
         guiGraphics.drawString(font, Component.translatable(LANG + "linked"), linkedLabelX, closeSection.headerY + 6, TEXT_COLOR, false);
+        Component durations = Component.translatable(LANG + "durations", seconds(settings.openDuration()), seconds(settings.closeDuration()));
+        guiGraphics.drawString(font, durations, width / 2 - font.width(durations) / 2, sliderY + 8, TEXT_COLOR, false);
     }
 
     private void renderSectionBackground(GuiGraphics guiGraphics, Section section) {
@@ -246,31 +262,8 @@ public class DoorSettingsScreen extends Screen {
         Minecraft.getInstance().getSoundManager().stop();
     }
 
-    private static double toSliderValue(int duration) {
-        return (duration - DoorSettings.MIN_DURATION) / (double) (DoorSettings.MAX_DURATION - DoorSettings.MIN_DURATION);
-    }
-
-    private static int fromSliderValue(double value) {
-        return DoorSettings.MIN_DURATION + (int) Math.round(value * (DoorSettings.MAX_DURATION - DoorSettings.MIN_DURATION));
-    }
-
-    private class DurationSlider extends AbstractSliderButton {
-
-        private DurationSlider(int x, int y, int width, int height, double value) {
-            super(x, y, width, height, Component.empty(), value);
-            updateMessage();
-        }
-
-        @Override
-        protected void updateMessage() {
-            String seconds = String.format("%.2f", fromSliderValue(value) / 20f);
-            setMessage(Component.translatable(LANG + "duration", seconds));
-        }
-
-        @Override
-        protected void applyValue() {
-            settings = settings.withDuration(fromSliderValue(value));
-        }
+    private static String seconds(int ticks) {
+        return String.format("%.2f", ticks / 20f);
     }
 
     /** One of the two button grids, for the opening or the closing sound. */

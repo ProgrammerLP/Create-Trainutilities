@@ -50,7 +50,7 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
         BlockState state = getBlockState();
         boolean open = isOpen(state);
         boolean wasSettled = animation.settled();
-        animation.chase(open ? 1 : 0, getSettings().animationSpeed(), LerpedFloat.Chaser.LINEAR);
+        animation.chase(open ? 1 : 0, getSettings().animationSpeed(open), LerpedFloat.Chaser.LINEAR);
         animation.tickChaser();
 
         if (level.isClientSide()) {

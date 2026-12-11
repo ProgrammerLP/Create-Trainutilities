@@ -33,10 +33,13 @@ import java.util.Map;
  *   "icon": "namespace:textures/item/some_icon.png",
  *   "open": "namespace:some_sound_event",
  *   "close": "namespace:some_sound_event",
+ *   "open_duration": 40,
+ *   "close_duration": 40,
  *   "sort": 100
  * }
  * </pre>
- * A definition without "open" and "close" counts as "no sound".
+ * A definition without "open" and "close" counts as "no sound". The durations are the lengths of the door
+ * animations in ticks, without them the length of the sound file is used.
  */
 public class DoorSoundRegistry extends SimpleJsonResourceReloadListener {
 
@@ -81,6 +84,8 @@ public class DoorSoundRegistry extends SimpleJsonResourceReloadListener {
             }
         });
 
+        // packs may have replaced sound files, measure them again
+        SoundLengths.clear();
         definitions = Map.copyOf(loaded);
         sorted = loaded.values()
                 .stream()
@@ -98,7 +103,14 @@ public class DoorSoundRegistry extends SimpleJsonResourceReloadListener {
                 optionalLocation(json, "icon"),
                 optionalLocation(json, "open"),
                 optionalLocation(json, "close"),
+                optionalInt(json, "open_duration"),
+                optionalInt(json, "close_duration"),
                 GsonHelper.getAsInt(json, "sort", DEFAULT_SORT));
+    }
+
+    @Nullable
+    private static Integer optionalInt(JsonObject json, String key) {
+        return json.has(key) ? GsonHelper.getAsInt(json, key) : null;
     }
 
     @Nullable

@@ -221,37 +221,38 @@ public class TrainUtilitiesBuilderTransformers {
     }
 
     /**
-     * Sounds and duration a door of the given type starts with. The sounds are keys of the definitions in
-     * {@code assets/trainutilities/train_door_sounds}, the durations match the speeds those sounds had before.
+     * Sounds and animation durations a door of the given type starts with. The sounds are keys of the definitions
+     * in {@code assets/trainutilities/train_door_sounds}, the durations are the lengths of those sound files in ticks
+     * (the server cannot measure them itself).
      */
     public static DoorSettings GetDefaultDoorSettings(String type) {
         return switch (type) {
-            case "ice", "ice_top" -> defaultDoor("ice", 40);
-            case "ic2" -> defaultDoor("ic2", 40);
-            case "rrx", "goahead_desiro" -> defaultDoor("rrx", 40);
-            case "flirt", "flirt_vias", "ungarian_flirt" -> defaultDoor("flirt", 40);
-            case "sw_nyc" -> defaultDoor("sw_nyc", 40);
-            case "pkp_ic_white", "pkp_ic_blue" -> defaultDoor("pkp_ic", 40);
-            case "ic" -> defaultDoor("ic", 40);
-            case "elev_glass", "elev_metal" -> defaultDoor("elevator", 23);
-            case "london_1973_stock" -> defaultDoor("london_1973_stock", 40);
-            case "london_s7_stock" -> defaultDoor("london_s7_stock", 40);
-            case "london_overground", "london_el" -> defaultDoor("london_overground", 40);
-            case "railjet" -> defaultDoor("railjet", 40);
-            case "sbahn_cologne", "sbahn_vrr" -> defaultDoor("sbahn", 40);
-            case "talent1", "talent2", "talent3" -> defaultDoor("talent", 40);
-            case "caf_urbos_3" -> defaultDoor("caf_urbos_3", 40);
-            case "warsaw_tram" -> defaultDoor("subway", 29);
-            case "ice_modern", "ice_modern_top" -> defaultDoor("ice_modern", 40);
-            case "class_350" -> defaultDoor("class_350", 40);
-            case "class_390" -> defaultDoor("class_390", 40);
-            case "class_450" -> defaultDoor("class_450", 40);
-            case "1996_stock" -> defaultDoor("1996_stock", 40);
-            default -> defaultDoor("standard", 7);
+            case "ice", "ice_top" -> soundDefaults("ice", 39, 60);
+            case "ic2" -> soundDefaults("ic2", 45, 41);
+            case "rrx", "goahead_desiro" -> soundDefaults("rrx", 43, 41);
+            case "flirt", "flirt_vias", "ungarian_flirt" -> soundDefaults("flirt", 44, 59);
+            case "sw_nyc" -> soundDefaults("sw_nyc", 42, 44);
+            case "pkp_ic_white", "pkp_ic_blue" -> soundDefaults("pkp_ic", 44, 45);
+            case "ic" -> soundDefaults("ic", 40, 46);
+            case "elev_glass", "elev_metal" -> soundDefaults("elevator", 35, 30);
+            case "london_1973_stock" -> soundDefaults("london_1973_stock", 38, 40);
+            case "london_s7_stock" -> soundDefaults("london_s7_stock", 40, 42);
+            case "london_overground", "london_el" -> soundDefaults("london_overground", 43, 41);
+            case "railjet" -> soundDefaults("railjet", 41, 46);
+            case "sbahn_cologne", "sbahn_vrr" -> soundDefaults("sbahn", 52, 41);
+            case "talent1", "talent2", "talent3" -> soundDefaults("talent", 49, 47);
+            case "caf_urbos_3" -> soundDefaults("caf_urbos_3", 41, 42);
+            case "warsaw_tram" -> soundDefaults("subway", 32, 33);
+            case "ice_modern", "ice_modern_top" -> soundDefaults("ice_modern", 47, 40);
+            case "class_350" -> soundDefaults("class_350", 41, 41);
+            case "class_390" -> soundDefaults("class_390", 50, 40);
+            case "class_450" -> soundDefaults("class_450", 40, 40);
+            case "1996_stock" -> soundDefaults("1996_stock", 40, 41);
+            default -> soundDefaults("standard", 7, 7);
         };
     }
 
-    private static DoorSettings defaultDoor(String sound, int duration) {
-        return new DoorSettings(Main.asResource(sound), duration);
+    private static DoorSettings soundDefaults(String sound, int openDuration, int closeDuration) {
+        return new DoorSettings(Main.asResource(sound), openDuration, closeDuration);
     }
 }

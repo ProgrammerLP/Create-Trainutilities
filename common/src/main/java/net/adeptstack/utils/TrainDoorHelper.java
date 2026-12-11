@@ -34,7 +34,7 @@ public class TrainDoorHelper {
      */
     public static int getCloseDuration(MovementContext context) {
         DoorSettings defaults = TrainSlidingDoorBlock.getDefaultSettings(context.state);
-        return DoorSettings.readOrDefault(context.blockEntityData, defaults).duration() + SYNC_BUFFER_TICKS;
+        return DoorSettings.readOrDefault(context.blockEntityData, defaults).closeDuration() + SYNC_BUFFER_TICKS;
     }
 
     /**

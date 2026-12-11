@@ -78,7 +78,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
 
         DoorSettings settings = sdbe.getSettings();
         boolean wasSettled = sdbe.animation.settled();
-        sdbe.animation.chase(open ? 1 : 0, settings.animationSpeed(), LerpedFloat.Chaser.LINEAR);
+        sdbe.animation.chase(open ? 1 : 0, settings.animationSpeed(open), LerpedFloat.Chaser.LINEAR);
         sdbe.animation.tickChaser();
 
         if (wasSettled && !sdbe.animation.settled() && shouldPlaySound(context, state))

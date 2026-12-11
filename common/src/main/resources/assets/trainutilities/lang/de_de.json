@@ -283,7 +283,7 @@
   "gui.trainutilities.door_settings.close": "Sound beim Schließen",
   "gui.trainutilities.door_settings.linked": "Gekoppelt",
   "gui.trainutilities.door_settings.linked.tooltip": "Wählt den Sound für Öffnen und Schließen gemeinsam",
-  "gui.trainutilities.door_settings.duration": "Dauer: %s s",
+  "gui.trainutilities.door_settings.durations": "Öffnen %s s · Schließen %s s",
   "gui.trainutilities.door_settings.unknown_sound": "Unbekannter Sound: %s",
   "gui.trainutilities.door_settings.reset": "Standard",
   "gui.trainutilities.door_settings.reset.tooltip": "Setzt auf die Werte dieses Türtyps zurück"
