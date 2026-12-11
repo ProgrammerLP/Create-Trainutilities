@@ -1,5 +1,6 @@
 package net.adeptstack.behaviour.doorBlock;
 
+import net.adeptstack.utils.DeferredContraptionUpdates;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
@@ -70,7 +71,7 @@ public class DoorBlockMovementBehaviour implements MovementBehaviour {
         if (info != null && info.state().hasProperty(DoorBlock.OPEN)) {
             newState = info.state().cycle(DoorBlock.OPEN);
             contraption.entity.setBlock(otherPos, new StructureTemplate.StructureBlockInfo(info.pos(), newState, info.nbt()));
-            contraption.invalidateColliders();
+            DeferredContraptionUpdates.requestColliderUpdate(contraption);
 
             boolean open = newState.getValue(DoorBlock.OPEN);
 

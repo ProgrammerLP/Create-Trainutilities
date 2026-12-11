@@ -11,6 +11,7 @@ import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.adeptstack.utils.DeferredContraptionUpdates;
 import net.adeptstack.TrainUtilitiesPlatformSpecific;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
@@ -146,7 +147,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
             BlockState otherState = otherInfo.state().setValue(DoorBlock.OPEN, false);
             contraption.entity.setBlock(otherPos, new StructureTemplate.StructureBlockInfo(otherInfo.pos(), otherState, otherInfo.nbt()));
         }
-        contraption.invalidateColliders();
+        DeferredContraptionUpdates.requestColliderUpdate(contraption);
     }
 
     private void toggleDoor(BlockPos pos, Contraption contraption, StructureTemplate.StructureBlockInfo info) {
@@ -159,7 +160,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
         if (info != null && info.state().hasProperty(DoorBlock.OPEN)) {
             newState = info.state().cycle(DoorBlock.OPEN);
             contraption.entity.setBlock(otherPos, new StructureTemplate.StructureBlockInfo(info.pos(), newState, info.nbt()));
-            contraption.invalidateColliders();
+            DeferredContraptionUpdates.requestColliderUpdate(contraption);
         }
     }
 
