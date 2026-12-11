@@ -277,5 +277,14 @@
   "gui.trainutilities.tooltip.class_350_sound": "Class 350 Tür Sound",
   "gui.trainutilities.tooltip.class_390_sound": "Class 390 Tür Sound",
   "gui.trainutilities.tooltip.class_450_sound": "Class 450 Tür Sound",
-  "gui.trainutilities.tooltip.1996_stock_sound": "1996 Stock Tür Sound"
+  "gui.trainutilities.tooltip.1996_stock_sound": "1996 Stock Tür Sound",
+  "gui.trainutilities.door_settings.title": "Türeinstellungen",
+  "gui.trainutilities.door_settings.open": "Sound beim Öffnen",
+  "gui.trainutilities.door_settings.close": "Sound beim Schließen",
+  "gui.trainutilities.door_settings.linked": "Gekoppelt",
+  "gui.trainutilities.door_settings.linked.tooltip": "Wählt den Sound für Öffnen und Schließen gemeinsam",
+  "gui.trainutilities.door_settings.duration": "Dauer: %s s",
+  "gui.trainutilities.door_settings.unknown_sound": "Unbekannter Sound: %s",
+  "gui.trainutilities.door_settings.reset": "Standard",
+  "gui.trainutilities.door_settings.reset.tooltip": "Setzt auf die Werte dieses Türtyps zurück"
 }

@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.stadlerflirt_sound",
+  "icon": "trainutilities:textures/item/door_flirt.png",
+  "open": "trainutilities:door_flirt_open",
+  "close": "trainutilities:door_flirt_close",
+  "sort": 5
+}

@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.1996_stock_sound",
+  "icon": "trainutilities:textures/item/door_1996_stock.png",
+  "open": "trainutilities:door_1996_stock_open",
+  "close": "trainutilities:door_1996_stock_close",
+  "sort": 22
+}

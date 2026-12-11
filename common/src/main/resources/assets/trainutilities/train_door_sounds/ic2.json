@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.ic2_sound",
+  "icon": "trainutilities:textures/item/door_ic2.png",
+  "open": "trainutilities:door_ic2_open",
+  "close": "trainutilities:door_ic2_close",
+  "sort": 3
+}

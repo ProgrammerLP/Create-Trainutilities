@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.talent_sound",
+  "icon": "trainutilities:textures/item/door_talent3.png",
+  "open": "trainutilities:door_talent_open",
+  "close": "trainutilities:door_talent_close",
+  "sort": 15
+}

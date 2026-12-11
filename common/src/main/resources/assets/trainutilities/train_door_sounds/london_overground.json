@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.london_overground_sound",
+  "icon": "trainutilities:textures/item/door_london_overground.png",
+  "open": "trainutilities:door_london_overground_open",
+  "close": "trainutilities:door_london_overground_close",
+  "sort": 12
+}

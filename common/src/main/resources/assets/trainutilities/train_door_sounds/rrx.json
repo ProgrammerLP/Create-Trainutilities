@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.desiro_hc_sound",
+  "icon": "trainutilities:textures/item/door_rrx.png",
+  "open": "trainutilities:door_rrx_open",
+  "close": "trainutilities:door_rrx_close",
+  "sort": 4
+}

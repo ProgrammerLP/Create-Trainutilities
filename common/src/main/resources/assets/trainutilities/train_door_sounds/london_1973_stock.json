@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.london_1973_stock_soud",
+  "icon": "trainutilities:textures/item/door_london_1973_stock.png",
+  "open": "trainutilities:door_london_1973_stock_open",
+  "close": "trainutilities:door_london_1973_stock_close",
+  "sort": 10
+}

@@ -1,7 +1,7 @@
 package net.adeptstack.network;
 
 import dev.architectury.networking.NetworkChannel;
-import net.adeptstack.network.packets.ChangeDoorSoundPacket;
+import net.adeptstack.network.packets.ConfigureDoorPacket;
 import net.adeptstack.network.packets.PlatformBlockPacket;
 import net.minecraft.resources.ResourceLocation;
 
@@ -13,6 +13,6 @@ public class ModNetwork {
 
     public static void init() {
         CHANNEL.register(PlatformBlockPacket.class, PlatformBlockPacket::encode, PlatformBlockPacket::new, PlatformBlockPacket::apply);
-        CHANNEL.register(ChangeDoorSoundPacket.class, ChangeDoorSoundPacket::encode, ChangeDoorSoundPacket::new, ChangeDoorSoundPacket::apply);
+        CHANNEL.register(ConfigureDoorPacket.class, ConfigureDoorPacket::encode, ConfigureDoorPacket::new, ConfigureDoorPacket::apply);
     }
 }

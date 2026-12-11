@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.sbahn_sound",
+  "icon": "trainutilities:textures/item/door_sbahn_cologne.png",
+  "open": "trainutilities:door_sbahn_open",
+  "close": "trainutilities:door_sbahn_close",
+  "sort": 14
+}

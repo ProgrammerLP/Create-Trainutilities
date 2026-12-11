@@ -1,13 +1,14 @@
 package net.adeptstack.client;
 
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
+import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
 import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockCH;
 import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockDE;
 import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockNL;
 import net.adeptstack.network.ModNetwork;
-import net.adeptstack.network.packets.ChangeDoorSoundPacket;
+import net.adeptstack.network.packets.ConfigureDoorPacket;
 import net.adeptstack.network.packets.PlatformBlockPacket;
-import net.adeptstack.ui.screens.ChangeDoorSoundScreen;
+import net.adeptstack.ui.screens.DoorSettingsScreen;
 import net.adeptstack.ui.screens.platformBlocks.PlatformBlockCHPlacementScreen;
 import net.adeptstack.ui.screens.platformBlocks.PlatformBlockDEPlacementScreen;
 import net.adeptstack.ui.screens.platformBlocks.PlatformBlockNLPlacementScreen;
@@ -15,7 +16,9 @@ import net.adeptstack.utils.screenUtils.TextureNames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import static net.adeptstack.Main.MOD_ID;
 
@@ -70,24 +73,16 @@ public class ClientWrapper {
         );
     }
 
-    //Sound Screens
-    public static void openChangeDoorSoundScreen(BlockPos pos, BlockState blockState) {
-        try {
-            Minecraft.getInstance().setScreen(
-                    new ChangeDoorSoundScreen(
-                            blockState.getValue(TrainSlidingDoorBlock.DOOR_SOUND),
-                            TrainSlidingDoorBlock.DOOR_SOUND,
-                            (variant) -> {
-                                String name = TextureNames.GetDoorTextureName(variant);
-                                return new ChangeDoorSoundScreen.TextureResult(new ResourceLocation(MOD_ID, "textures/item/" + name), 16, 16);
-                            }, (variant) -> {
-                        ModNetwork.CHANNEL.sendToServer(new ChangeDoorSoundPacket(pos, variant));
-                    },
-                            "gui." + MOD_ID + ".selection_screen.changeDoorSoundScreen"
-                    )
-            );
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
+    //Door Settings Screen
+    public static void openDoorSettingsScreen(BlockPos pos, BlockState blockState) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null)
+            return;
+        // the settings live on the block entity of the lower half
+        BlockPos lowerPos = blockState.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+        if (!(minecraft.level.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door))
+            return;
+        minecraft.setScreen(new DoorSettingsScreen(door.getSettings(), TrainSlidingDoorBlock.getDefaultSettings(blockState),
+                settings -> ModNetwork.CHANNEL.sendToServer(new ConfigureDoorPacket(lowerPos, settings))));
     }
 }

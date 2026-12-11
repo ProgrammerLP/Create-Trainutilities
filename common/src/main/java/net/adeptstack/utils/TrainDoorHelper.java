@@ -7,9 +7,8 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
-import net.adeptstack.registry.TrainUtilitiesBuilderTransformers;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.apache.commons.lang3.tuple.MutablePair;
 
@@ -30,15 +29,12 @@ public class TrainDoorHelper {
     public static final double MOVING_THRESHOLD = 1 / 128f;
 
     /**
-     * @return how many ticks the closing animation of the given door takes
+     * @return how many ticks the closing animation of the given door takes, including the sync buffer.
+     *         Only works for the lower half, which is the one holding the block entity data.
      */
-    public static int getCloseDuration(BlockState state) {
-        float speed = TrainUtilitiesBuilderTransformers
-                .GetSlidingDoorProperties(TrainSlidingDoorBlockEntity.getDoorSoundValue(state))
-                .GetSpeed();
-        if (speed <= 0)
-            return SYNC_BUFFER_TICKS;
-        return Mth.ceil(1f / speed) + SYNC_BUFFER_TICKS;
+    public static int getCloseDuration(MovementContext context) {
+        DoorSettings defaults = TrainSlidingDoorBlock.getDefaultSettings(context.state);
+        return DoorSettings.readOrDefault(context.blockEntityData, defaults).duration() + SYNC_BUFFER_TICKS;
     }
 
     /**
@@ -72,6 +68,9 @@ public class TrainDoorHelper {
                         .get(context.localPos);
                 if (info == null || !(info.state().getBlock() instanceof TrainSlidingDoorBlock))
                     continue;
+                // the lower half operates and tracks both halves
+                if (info.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
+                    continue;
 
                 if (TrainSlidingDoorBlockEntity.isOpen(info.state()))
                     return true;
@@ -97,13 +96,14 @@ public class TrainDoorHelper {
 
     /**
      * Keeps track of the remaining closing animation of a door, so the server knows when it is
-     * safe to move the train. Has to run before the door state is updated in the same tick.
+     * safe to move the train. Has to run before the door state is updated in the same tick, and only for
+     * the lower half of the door.
      */
-    public static void trackClosingAnimation(MovementContext context, BlockState state, boolean open) {
+    public static void trackClosingAnimation(MovementContext context, boolean open) {
         boolean wasOpen = context.data.getBoolean(WAS_OPEN);
         if (wasOpen != open) {
             context.data.putBoolean(WAS_OPEN, open);
-            context.data.putInt(CLOSING_TICKS, open ? 0 : getCloseDuration(state));
+            context.data.putInt(CLOSING_TICKS, open ? 0 : getCloseDuration(context));
         }
 
         int closing = context.data.getInt(CLOSING_TICKS);

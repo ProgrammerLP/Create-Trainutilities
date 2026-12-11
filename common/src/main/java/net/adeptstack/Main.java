@@ -1,5 +1,6 @@
 package net.adeptstack;
 
+import net.adeptstack.client.doorSound.DoorSoundRegistry;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
@@ -33,6 +34,7 @@ public final class Main {
         ModNetwork.init();
         if (Platform.getEnv().equals(EnvType.CLIENT)) {
             ModPartialModels.init();
+            DoorSoundRegistry.register();
         }
         ModTags.register();
 

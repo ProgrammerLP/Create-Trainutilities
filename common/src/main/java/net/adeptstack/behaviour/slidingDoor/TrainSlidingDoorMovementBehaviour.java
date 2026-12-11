@@ -12,12 +12,12 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.adeptstack.TrainUtilitiesPlatformSpecific;
-import net.adeptstack.compat.SteamNRailsCompat;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
-import net.adeptstack.utils.TrainDoorHelper;
-import net.adeptstack.utils.TrainSlidingDoorProperties;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
-import net.adeptstack.registry.TrainUtilitiesBuilderTransformers;
+import net.adeptstack.client.doorSound.DoorSoundPlayer;
+import net.adeptstack.compat.SteamNRailsCompat;
+import net.adeptstack.utils.DoorSettings;
+import net.adeptstack.utils.TrainDoorHelper;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,20 +25,23 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
-import java.util.Map;
 
 public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
+
+    /** Ticks a door may stay open where it should not be, e.g. opened by hand, before it closes on its own. */
+    private static final int AUTO_CLOSE_TICKS = 180;
+    private static final String OPEN = "Open";
+    private static final String OPEN_TICKS = "OpenTicks";
 
     String type;
 
@@ -48,64 +51,46 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
 
     @Override
     public void tick(MovementContext context) {
-        StructureTemplate.StructureBlockInfo structureBlockInfo = context.contraption.getBlocks()
+        StructureTemplate.StructureBlockInfo info = context.contraption.getBlocks()
                 .get(context.localPos);
-        if (structureBlockInfo == null)
+        if (info == null)
             return;
-        boolean open = TrainSlidingDoorBlockEntity.isOpen(structureBlockInfo.state());
+        BlockState state = info.state();
+        boolean open = TrainSlidingDoorBlockEntity.isOpen(state);
+
         if (!context.world.isClientSide()) {
-            TrainDoorHelper.trackClosingAnimation(context, structureBlockInfo.state(), open);
-            tickOpen(context, open);
-            if (!context.world.isClientSide()) {
-                if (open && !shouldOpen(context)) {
-                    int ticksOpen = context.data.getInt("OpenTicks");
-                    ticksOpen++;
-                    context.data.putInt("OpenTicks", ticksOpen);
-                    if (ticksOpen > 180) {
-                        tickClose(context, true);
-                        context.data.putInt("OpenTicks", 0);
-                    }
-                }
-                else {
-                    context.data.putInt("OpenTicks", 0);
-                }
-            }
+            // the lower half operates both halves of the door, see toggleDoor
+            if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
+                return;
+            TrainDoorHelper.trackClosingAnimation(context, open);
+            boolean shouldOpen = shouldOpen(context);
+            tickOpen(context, open, shouldOpen);
+            tickAutoClose(context, open, shouldOpen);
+            return;
         }
 
-        // everything below is animation and sound, so bail out before doing any of that work on a server
+        // only the lower half has a block entity, it animates and renders both halves
         if (!(TrainUtilitiesPlatformSpecific.getClientContraptionBlockEntity(context.contraption, context.localPos) instanceof TrainSlidingDoorBlockEntity sdbe))
             return;
 
-        int sound = TrainSlidingDoorBlockEntity.getDoorSoundValue(structureBlockInfo.state());
-        TrainSlidingDoorProperties tsdp = TrainUtilitiesBuilderTransformers.GetSlidingDoorProperties(sound);
-
+        DoorSettings settings = sdbe.getSettings();
         boolean wasSettled = sdbe.animation.settled();
-        sdbe.animation.chase(open ? 1 : 0, tsdp.GetSpeed(), LerpedFloat.Chaser.LINEAR);
+        sdbe.animation.chase(open ? 1 : 0, settings.animationSpeed(), LerpedFloat.Chaser.LINEAR);
         sdbe.animation.tickChaser();
 
-        if (TrainSlidingDoorBlock.isDoubleDoor(structureBlockInfo.state().getValue(TrainSlidingDoorBlock.HINGE), context.localPos, context.state.getValue(TrainSlidingDoorBlock.FACING), context)) {
-            if (structureBlockInfo.state().getValue(TrainSlidingDoorBlock.HINGE) == DoorHingeSide.RIGHT) {
-                playSounds(context, open, sound, sdbe, wasSettled, tsdp);
-            }
-        } else {
-            playSounds(context, open, sound, sdbe, wasSettled, tsdp);
-        }
+        if (wasSettled && !sdbe.animation.settled() && shouldPlaySound(context, state))
+            DoorSoundPlayer.playDoorSound(context.world, context.position, settings,
+                    TrainSlidingDoorBlock.getDefaultSettings(state), open);
     }
 
-    private void playSounds(MovementContext context, boolean open, int sound, TrainSlidingDoorBlockEntity sdbe, boolean wasSettled, TrainSlidingDoorProperties tsdp) {
-        if (wasSettled && !sdbe.animation.settled() && !open && sound != 1) {
-            context.world.playLocalSound(context.position.x, context.position.y, context.position.z,
-                    tsdp.GetClose(), SoundSource.BLOCKS, 1f, 1, false);
-        }
-
-        if (wasSettled && !sdbe.animation.settled() && open && sound != 1) {
-            context.world.playLocalSound(context.position.x, context.position.y, context.position.z,
-                    tsdp.GetOpen(), SoundSource.BLOCKS, 1f, 1, false);
-        }
+    /** Only one door of a double door plays the sound. */
+    private boolean shouldPlaySound(MovementContext context, BlockState state) {
+        DoorHingeSide hinge = state.getValue(TrainSlidingDoorBlock.HINGE);
+        return hinge == DoorHingeSide.RIGHT
+                || !TrainSlidingDoorBlock.isDoubleDoor(hinge, context.localPos, state.getValue(TrainSlidingDoorBlock.FACING), context);
     }
 
-    protected void tickOpen(MovementContext context, boolean currentlyOpen) {
-        boolean shouldOpen = shouldOpen(context);
+    protected void tickOpen(MovementContext context, boolean currentlyOpen, boolean shouldOpen) {
         // a door left open by hand does not show up in shouldUpdate, but the train is waiting for it
         boolean forceClose = currentlyOpen && !shouldOpen && TrainDoorHelper.isDoorCloseRequested(context);
         if (!shouldUpdate(context, shouldOpen) && !forceClose)
@@ -113,35 +98,41 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
         if (currentlyOpen == shouldOpen)
             return;
 
-        BlockPos pos = context.localPos;
-        Contraption contraption = context.contraption;
-
-        StructureTemplate.StructureBlockInfo info = contraption.getBlocks()
-                .get(pos);
+        StructureTemplate.StructureBlockInfo info = context.contraption.getBlocks()
+                .get(context.localPos);
         if (info == null || !info.state().hasProperty(DoorBlock.OPEN))
             return;
 
-        toggleDoor(pos, contraption, info);
+        toggleDoor(context.localPos, context.contraption, info);
     }
 
-    protected void tickClose(MovementContext context, boolean currentlyClose) {
-        boolean shouldClose = !shouldOpen(context);
-        if (!shouldUpdate(context, shouldClose)) {
-            return;
-        }
-        if (currentlyClose == shouldClose) {
+    /**
+     * Closes a door that has been open for a while although it should not be, e.g. because a player opened it
+     * by hand. Doors in Steam 'n' Rails' manual mode are left as the player left them.
+     */
+    private void tickAutoClose(MovementContext context, boolean open, boolean shouldOpen) {
+        CompoundTag data = context.data;
+        if (!open || shouldOpen) {
+            if (data.contains(OPEN_TICKS))
+                data.remove(OPEN_TICKS);
             return;
         }
 
-        BlockPos pos = context.localPos;
-        Contraption contraption = context.contraption;
+        int ticksOpen = data.getInt(OPEN_TICKS) + 1;
+        if (ticksOpen <= AUTO_CLOSE_TICKS) {
+            data.putInt(OPEN_TICKS, ticksOpen);
+            return;
+        }
 
-        StructureTemplate.StructureBlockInfo info = contraption.getBlocks()
-                .get(pos);
+        data.remove(OPEN_TICKS);
+        if (!SteamNRailsCompat.canOpenAutomatically(context.blockEntityData))
+            return;
+        StructureTemplate.StructureBlockInfo info = context.contraption.getBlocks()
+                .get(context.localPos);
         if (info == null || !info.state().hasProperty(DoorBlock.OPEN))
             return;
-
-        closeDoor(pos, contraption, info);
+        closeDoor(context.localPos, context.contraption, info);
+        data.putBoolean(OPEN, false);
     }
 
     private void closeDoor(BlockPos pos, Contraption contraption, StructureTemplate.StructureBlockInfo info) {
@@ -149,12 +140,11 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
         contraption.entity.setBlock(pos, new StructureTemplate.StructureBlockInfo(info.pos(), newState, info.nbt()));
 
         BlockPos otherPos = newState.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
-        info = contraption.getBlocks()
+        StructureTemplate.StructureBlockInfo otherInfo = contraption.getBlocks()
                 .get(otherPos);
-        if (info != null && info.state().hasProperty(DoorBlock.OPEN)) {
-            newState = info.state().setValue(DoorBlock.OPEN, false);
-            contraption.entity.setBlock(otherPos, new StructureTemplate.StructureBlockInfo(info.pos(), newState, info.nbt()));
-            contraption.invalidateColliders();
+        if (otherInfo != null && otherInfo.state().hasProperty(DoorBlock.OPEN)) {
+            BlockState otherState = otherInfo.state().setValue(DoorBlock.OPEN, false);
+            contraption.entity.setBlock(otherPos, new StructureTemplate.StructureBlockInfo(otherInfo.pos(), otherState, otherInfo.nbt()));
         }
         contraption.invalidateColliders();
     }
@@ -174,32 +164,19 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
     }
 
     /**
-     * Steam 'n' Rails keeps the door mode on the lower half of the door only, but both halves
-     * tick as their own actor, so the upper one has to look the mode up on its partner.
+     * @return whether the door should be moved this tick, i.e. whether {@code shouldOpen} changed since the
+     *         last tick. Only writes to the context data when something changed.
      */
-    private CompoundTag getDoorModeData(MovementContext context) {
-        if (!context.state.hasProperty(DoorBlock.HALF)
-                || context.state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER)
-            return context.blockEntityData;
-
-        StructureTemplate.StructureBlockInfo lowerInfo = context.contraption.getBlocks()
-                .get(context.localPos.below());
-        return lowerInfo == null ? null : lowerInfo.nbt();
-    }
-
     protected boolean shouldUpdate(MovementContext context, boolean shouldOpen) {
-        // Steam 'n' Rails: doors in manual mode are never operated by station door controls
-        if (!SteamNRailsCompat.canOpenAutomatically(getDoorModeData(context)))
-            return false;
         if (context.firstMovement && shouldOpen)
             return false;
-        if (!context.data.contains("Open")) {
-            context.data.putBoolean("Open", shouldOpen);
-            return true;
-        }
-        boolean wasOpen = context.data.getBoolean("Open");
-        context.data.putBoolean("Open", shouldOpen);
-        return wasOpen != shouldOpen;
+        CompoundTag data = context.data;
+        if (data.contains(OPEN) && data.getBoolean(OPEN) == shouldOpen)
+            return false;
+        data.putBoolean(OPEN, shouldOpen);
+        // Steam 'n' Rails: doors in manual mode are never operated by station door controls.
+        // Only checked on changes, it does not change while the door is part of a contraption.
+        return SteamNRailsCompat.canOpenAutomatically(context.blockEntityData);
     }
 
     protected boolean shouldOpen(MovementContext context) {
@@ -217,9 +194,11 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
             return false;
         }
 
-        if (context.temporaryData instanceof WeakReference<?> wr && wr.get() instanceof DoorControlBehaviour dcb)
-            if (dcb.blockEntity != null && !dcb.blockEntity.isRemoved())
-                return shouldOpenAt(dcb, context);
+        if (context.temporaryData instanceof StopCache cache) {
+            DoorControlBehaviour controls = cache.controls();
+            if (controls != null)
+                return shouldOpenAt(controls, cache, context);
+        }
 
         context.temporaryData = null;
         DoorControlBehaviour doorControls = null;
@@ -232,16 +211,20 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
         if (doorControls == null)
             return false;
 
-        context.temporaryData = new WeakReference<>(doorControls);
-        return shouldOpenAt(doorControls, context);
+        StopCache cache = new StopCache(doorControls);
+        context.temporaryData = cache;
+        return shouldOpenAt(doorControls, cache, context);
     }
 
-    protected boolean shouldOpenAt(DoorControlBehaviour controller, MovementContext context) {
+    protected boolean shouldOpenAt(DoorControlBehaviour controller, StopCache cache, MovementContext context) {
         if (controller.mode == DoorControl.ALL)
             return true;
         if (controller.mode == DoorControl.NONE)
             return false;
-        return controller.mode.matches(getDoorFacing(context));
+        // the contraption cannot turn while it stands still, so the side a door faces stays the same
+        if (cache.facing == null)
+            cache.facing = getDoorFacing(context);
+        return controller.mode.matches(cache.facing);
     }
 
     protected DoorControlBehaviour getElevatorDoorControl(ElevatorContraption ec, MovementContext context) {
@@ -297,5 +280,28 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
     @Override
     public boolean mustTickWhileDisabled() {
         return true;
+    }
+
+    /**
+     * Remembered while the contraption stands at a stop: the door controls of the station or elevator floor,
+     * and the side this door faces, which is only worked out once per stop.
+     */
+    protected static final class StopCache {
+        private final WeakReference<DoorControlBehaviour> controls;
+        @Nullable
+        private Direction facing;
+
+        private StopCache(DoorControlBehaviour controls) {
+            this.controls = new WeakReference<>(controls);
+        }
+
+        /** @return the door controls, or null once their block entity is gone */
+        @Nullable
+        private DoorControlBehaviour controls() {
+            DoorControlBehaviour behaviour = controls.get();
+            if (behaviour == null || behaviour.blockEntity == null || behaviour.blockEntity.isRemoved())
+                return null;
+            return behaviour;
+        }
     }
 }

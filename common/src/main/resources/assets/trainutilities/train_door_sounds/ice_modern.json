@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.modern_ice_sound",
+  "icon": "trainutilities:textures/item/door_ice_modern.png",
+  "open": "trainutilities:door_ice_modern_open",
+  "close": "trainutilities:door_ice_modern_close",
+  "sort": 18
+}

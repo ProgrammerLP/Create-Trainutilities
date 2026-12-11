@@ -1,0 +1,35 @@
+package net.adeptstack.client.doorSound;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * One door sound, loaded from {@code assets/<namespace>/train_door_sounds/<name>.json}.
+ *
+ * @param id         {@code <namespace>:<name>}, the key stored on the doors
+ * @param name       shown in the door settings screen
+ * @param icon       texture shown on the button, null for the generic one
+ * @param openSound  sound event played while opening, null if this definition has none
+ * @param closeSound sound event played while closing, null if this definition has none
+ * @param sort       position in the screen, lower comes first
+ */
+public record DoorSoundDefinition(ResourceLocation id, Component name, @Nullable ResourceLocation icon,
+                                  @Nullable ResourceLocation openSound, @Nullable ResourceLocation closeSound,
+                                  int sort) {
+
+    /** A definition without any sound means "no sound" and can be picked for both directions. */
+    public boolean isSilent() {
+        return openSound == null && closeSound == null;
+    }
+
+    /** @return whether this definition can be picked for the given direction */
+    public boolean supports(boolean open) {
+        return isSilent() || sound(open) != null;
+    }
+
+    @Nullable
+    public ResourceLocation sound(boolean open) {
+        return open ? openSound : closeSound;
+    }
+}
