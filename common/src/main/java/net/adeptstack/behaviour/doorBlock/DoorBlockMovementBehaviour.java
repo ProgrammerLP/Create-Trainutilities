@@ -17,7 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
@@ -58,10 +58,10 @@ public class DoorBlockMovementBehaviour implements MovementBehaviour {
         if (info == null || !info.state().hasProperty(DoorBlock.OPEN))
             return;
 
-        toggleDoor(pos, contraption, info);
+        toggleDoor(context, pos, contraption, info);
     }
 
-    private void toggleDoor(BlockPos pos, Contraption contraption, StructureTemplate.StructureBlockInfo info) {
+    private void toggleDoor(MovementContext context, BlockPos pos, Contraption contraption, StructureTemplate.StructureBlockInfo info) {
         BlockState newState = info.state().cycle(DoorBlock.OPEN);
         contraption.entity.setBlock(pos, new StructureTemplate.StructureBlockInfo(info.pos(), newState, info.nbt()));
 
@@ -72,17 +72,20 @@ public class DoorBlockMovementBehaviour implements MovementBehaviour {
             newState = info.state().cycle(DoorBlock.OPEN);
             contraption.entity.setBlock(otherPos, new StructureTemplate.StructureBlockInfo(info.pos(), newState, info.nbt()));
             DeferredContraptionUpdates.requestColliderUpdate(contraption);
-
-            boolean open = newState.getValue(DoorBlock.OPEN);
-
-            if (!open)
-                contraption.getContraptionWorld().playLocalSound(pos.getX(), pos.getY(), pos.getZ(),
-                        SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, .125f, 1, false);
-            else {
-                contraption.getContraptionWorld().playLocalSound(pos.getX(), pos.getY(), pos.getZ(),
-                        SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, .125f, 1, false);
-            }
+            playDoorSound(context, newState);
         }
+    }
+
+    /**
+     * The door's own vanilla sound, like a normal door of its type makes. Played by the server at the door's
+     * position in the world, so every player nearby hears it.
+     */
+    private void playDoorSound(MovementContext context, BlockState state) {
+        if (!(state.getBlock() instanceof DoorBlock door) || context.position == null)
+            return;
+        SoundEvent sound = state.getValue(DoorBlock.OPEN) ? door.type().doorOpen() : door.type().doorClose();
+        context.world.playSound(null, BlockPos.containing(context.position), sound, SoundSource.BLOCKS, 1f,
+                context.world.random.nextFloat() * 0.1f + 0.9f);
     }
 
     protected boolean shouldUpdate(MovementContext context, boolean shouldOpen) {

@@ -29,7 +29,8 @@ public class DoorSoundPlayer {
         minecraft.getSoundManager().stop();
         ResourceLocation sound = playable(definition, open);
         if (sound != null)
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(sound), 1f));
+            // forUI without a volume plays at 25 %
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(sound), 1f, 1f));
     }
 
     /**

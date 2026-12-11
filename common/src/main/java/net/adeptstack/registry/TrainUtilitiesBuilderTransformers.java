@@ -201,7 +201,7 @@ public class TrainUtilitiesBuilderTransformers {
     }
 
     public static BlockEntry<TrainSlidingDoorBlock> TrainSlidingDoor(String type, boolean folds, MapColor colour) {
-        return REGISTRATE.block("door_" + type, p -> new TrainSlidingDoorBlock(p, GLASS_SET_TYPE.get(), folds, GetDefaultDoorSettings(type)))
+        return REGISTRATE.block("door_" + type, p -> new TrainSlidingDoorBlock(p, GLASS_SET_TYPE.get(), folds, false, GetDefaultDoorSettings(type)))
                 .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
                 .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
                 .addLayer(() -> RenderType::cutoutMipped)
@@ -211,7 +211,7 @@ public class TrainUtilitiesBuilderTransformers {
     }
 
     public static BlockEntry<TrainSlidingDoorBlock> TintedTrainSlidingDoor(String type, boolean folds, MapColor colour) {
-        return REGISTRATE.block("door_" + type, p -> new TrainSlidingDoorBlock(p, GLASS_SET_TYPE.get(), folds, GetDefaultDoorSettings(type)))
+        return REGISTRATE.block("door_" + type, p -> new TrainSlidingDoorBlock(p, GLASS_SET_TYPE.get(), folds, true, GetDefaultDoorSettings(type)))
                 .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
                 .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
                 .addLayer(() -> RenderType::cutoutMipped)

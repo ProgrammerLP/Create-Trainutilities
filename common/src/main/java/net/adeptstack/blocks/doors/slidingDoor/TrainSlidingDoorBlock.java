@@ -13,10 +13,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -24,10 +27,17 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
 
     /** Sounds and duration a door of this type starts with, until a player changes them. */
     private final DoorSettings defaultSettings;
+    /** Semi transparent glass, has to be rendered translucent instead of cutout. */
+    private final boolean tintedGlass;
 
-    public TrainSlidingDoorBlock(Properties properties, BlockSetType type, boolean isFolding, DoorSettings defaultSettings) {
+    public TrainSlidingDoorBlock(Properties properties, BlockSetType type, boolean isFolding, boolean tintedGlass, DoorSettings defaultSettings) {
         super(properties, type, isFolding);
+        this.tintedGlass = tintedGlass;
         this.defaultSettings = defaultSettings;
+    }
+
+    public boolean hasTintedGlass() {
+        return tintedGlass;
     }
 
     public DoorSettings getDefaultSettings() {
@@ -69,7 +79,12 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
     /** In world counterpart of the contraption check above. */
     public static boolean isDoubleDoor(BlockGetter level, BlockPos pos, BlockState state) {
         BlockState partner = level.getBlockState(getDoubleDoorPartner(pos, state));
-        return isDoubleDoor(state, state.getValue(HINGE), state.getValue(FACING), partner);
+        // not Create's SlidingDoorBlock.isDoubleDoor: that one also requires the other door to be in the opposite
+        // open state, because Create calls it with the state a door is about to switch to
+        return partner.getBlock() instanceof TrainSlidingDoorBlock
+                && partner.getValue(HINGE) != state.getValue(HINGE)
+                && partner.getValue(FACING) == state.getValue(FACING)
+                && partner.getValue(HALF) == state.getValue(HALF);
     }
 
     @Override
@@ -83,6 +98,21 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
             }
             return InteractionResult.SUCCESS;
         }
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (state.getValue(HALF) == DoubleBlockHalf.UPPER)
+            return ModBlockEntities.SLIDING_DOOR_UPPER.create(pos, state);
+        return super.newBlockEntity(pos, state);
+    }
+
+    @Override
+    public <S extends BlockEntity> BlockEntityTicker<S> getTicker(Level level, BlockState state, BlockEntityType<S> type) {
+        // the block entity of the upper half only forwards clipboard actions, it has nothing to tick
+        if (state.getValue(HALF) == DoubleBlockHalf.UPPER)
+            return null;
+        return super.getTicker(level, state, type);
     }
 
     @Override

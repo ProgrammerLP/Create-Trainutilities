@@ -1,11 +1,15 @@
 package net.adeptstack.blocks.doors.slidingDoor;
 
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlockEntity;
+import com.simibubi.create.content.equipment.clipboard.ClipboardCloneable;
 import net.adeptstack.client.doorSound.DoorSoundPlayer;
 import net.adeptstack.utils.DoorSettings;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,7 +18,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity {
+public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implements ClipboardCloneable {
 
     // Create's SlidingDoorBlockEntity has fields with these names too, but they are package private, so these
     // are separate copies. The renderer and the movement behaviour only ever use these ones.
@@ -95,6 +99,40 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity {
     protected void read(CompoundTag tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         settings = DoorSettings.read(tag, TrainSlidingDoorBlock.getDefaultSettings(getBlockState()));
+    }
+
+    // Create's clipboard: right click a door to copy its settings, left click other doors to paste them.
+    // The upper half forwards to these, see TrainSlidingDoorUpperBlockEntity.
+
+    public static final String CLIPBOARD_KEY = "TrainDoor";
+
+    @Override
+    public String getClipboardKey() {
+        return CLIPBOARD_KEY;
+    }
+
+    @Override
+    public boolean writeToClipboard(CompoundTag tag, Direction side) {
+        tag.put(DoorSettings.NBT_KEY, getSettings().write());
+        return true;
+    }
+
+    @Override
+    public boolean readFromClipboard(CompoundTag tag, Player player, Direction side, boolean simulate) {
+        // same rule as the settings screen, no changes in adventure or spectator mode
+        if (!tag.contains(DoorSettings.NBT_KEY, Tag.TAG_COMPOUND) || !player.mayBuild())
+            return false;
+        if (simulate)
+            return true;
+
+        BlockState state = getBlockState();
+        DoorSettings pasted = DoorSettings.readOrDefault(tag, TrainSlidingDoorBlock.getDefaultSettings(state));
+        setSettings(pasted);
+        // both doors of a double door share their settings, like in the settings screen
+        if (TrainSlidingDoorBlock.isDoubleDoor(level, worldPosition, state)
+                && level.getBlockEntity(TrainSlidingDoorBlock.getDoubleDoorPartner(worldPosition, state)) instanceof TrainSlidingDoorBlockEntity partner)
+            partner.setSettings(pasted);
+        return true;
     }
 
     @Override

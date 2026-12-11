@@ -49,7 +49,10 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
         float value = be.animation.getValue(partialTicks);
         float value2 = Mth.clamp(value * 10, 0, 1);
 
-        VertexConsumer vb = buffer.getBuffer(RenderType.cutoutMipped());
+        // tinted glass needs blending, cutout would drop its pixels or draw them fully opaque (black)
+        RenderType renderType = ((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass()
+                ? RenderType.translucent() : RenderType.cutoutMipped();
+        VertexConsumer vb = buffer.getBuffer(renderType);
         // plain numbers instead of Vec3s, this runs every frame for every door on a visible train
         float slide = value * value * 13 / 16f;
         float push = value2 / 32f;
@@ -98,7 +101,6 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
                     .translate(movementDirection.getStepX() * slide + facing.getStepX() * push, 0,
                             movementDirection.getStepZ() * slide + facing.getStepZ() * push)
                     .light(currentLight)
-                    .disableDiffuse()
                     .renderInto(ms, vb);
         }
 
