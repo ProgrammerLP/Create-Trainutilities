@@ -1,4 +1,4 @@
-﻿{
+{
   "block.trainutilities.frameless_glass": "Sklo bez rámu",
   "block.trainutilities.frameless_glass_pane": "Skleněná tabulka bez rámu",
   "block.trainutilities.top_redline_block": "Blok vlaků DB IC(E) (horní)",
@@ -243,14 +243,14 @@
   "gui.trainutilities.tooltip.railjet_sound": "Zvuk dveří ÖBB Railjet",
   "gui.trainutilities.tooltip.sbahn_sound": "Zvuk dveří S-Bahn",
   "gui.trainutilities.tooltip.talent_sound": "Zvuk dveří Talent",
-  "gui.trainutilities.tooltip.caf_urbos_sound": "Zvuk dveří Caf Urbos"
+  "gui.trainutilities.tooltip.caf_urbos_sound": "Zvuk dveří Caf Urbos",
   "gui.trainutilities.tooltip.nyc_subway_sound": "Zvuk dveří New Yorkského metra",
   "gui.trainutilities.tooltip.modern_ice_sound": "Zvuk moderních dveří DB ICE",
   "gui.trainutilities.tooltip.no_sound": "Žádný zvuk",
   "gui.trainutilities.tooltip.class_350_sound": "Zvuk dveří třídy 350",
   "gui.trainutilities.tooltip.class_390_sound": "Zvuk dveří třídy 390",
   "gui.trainutilities.tooltip.class_450_sound": "Zvuk dveří třídy 450",
-  "gui.trainutilities.tooltip.1996_stock": "Zvuk dveří z roku 1996"
+  "gui.trainutilities.tooltip.1996_stock_sound": "Zvuk dveří z roku 1996",
   "sound.trainutilities.door_class_350_open": "Dveře Class 350 se otvírají",
   "sound.trainutilities.door_class_350_close": "Dveře Class 350 se zavírají",
   "sound.trainutilities.door_class_390_open": "Dveře Class 390 se otvírají",
