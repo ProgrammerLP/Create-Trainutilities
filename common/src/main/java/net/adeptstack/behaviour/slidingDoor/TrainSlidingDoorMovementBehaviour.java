@@ -14,6 +14,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import net.adeptstack.TrainUtilitiesPlatformSpecific;
 import net.adeptstack.compat.SteamNRailsCompat;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
+import net.adeptstack.utils.TrainDoorHelper;
 import net.adeptstack.utils.TrainSlidingDoorProperties;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
 import net.adeptstack.registry.TrainUtilitiesBuilderTransformers;
@@ -53,6 +54,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
             return;
         boolean open = TrainSlidingDoorBlockEntity.isOpen(structureBlockInfo.state());
         if (!context.world.isClientSide()) {
+            TrainDoorHelper.trackClosingAnimation(context, structureBlockInfo.state(), open);
             tickOpen(context, open);
             if (!context.world.isClientSide()) {
                 if (open && !shouldOpen(context)) {
@@ -104,7 +106,9 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
 
     protected void tickOpen(MovementContext context, boolean currentlyOpen) {
         boolean shouldOpen = shouldOpen(context);
-        if (!shouldUpdate(context, shouldOpen))
+        // a door left open by hand does not show up in shouldUpdate, but the train is waiting for it
+        boolean forceClose = currentlyOpen && !shouldOpen && TrainDoorHelper.isDoorCloseRequested(context);
+        if (!shouldUpdate(context, shouldOpen) && !forceClose)
             return;
         if (currentlyOpen == shouldOpen)
             return;
@@ -200,6 +204,9 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
 
     protected boolean shouldOpen(MovementContext context) {
         if (context.disabled)
+            return false;
+        // the train wants to depart, close up before it starts moving
+        if (TrainDoorHelper.isDoorCloseRequested(context))
             return false;
         Contraption contraption = context.contraption;
         boolean canOpen = context.motion.length() < 1 / 128f && !contraption.entity.isStalled()
