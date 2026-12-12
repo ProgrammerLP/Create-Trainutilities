@@ -60,6 +60,14 @@ public final class TrainDoorBuilder {
         return defaultSettings(new DoorSettings(sound, openDuration, closeDuration));
     }
 
+    /**
+     * Like {@link #defaultSound(ResourceLocation, int, int)}, for a sound whose definition has a {@code warning}:
+     * trains beep for {@code warningDuration} ticks before the doors close, best the length of the warning sound.
+     */
+    public TrainDoorBuilder defaultSound(ResourceLocation sound, int openDuration, int closeDuration, int warningDuration) {
+        return defaultSettings(new DoorSettings(sound, sound, openDuration, closeDuration, true, warningDuration));
+    }
+
     /** Like {@link #defaultSound}, with different sounds for opening and closing. */
     public TrainDoorBuilder defaultSettings(DoorSettings settings) {
         this.defaultSettings = settings;

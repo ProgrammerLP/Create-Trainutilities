@@ -26,6 +26,7 @@ import static net.adeptstack.Main.MOD_ID;
 
 /**
  * Lets players pick the opening and the closing sound of a door. The animation durations follow the sounds.
+ * Below the closing sound, players can turn off the warning trains play before their doors close.
  */
 public class DoorSettingsScreen extends Screen {
 
@@ -49,6 +50,10 @@ public class DoorSettingsScreen extends Screen {
     private static final int PANEL_OUTLINE = 0xFF000000;
     private static final int TEXT_COLOR = 0x404040;
     private static final int INFO_COLOR = 0x707070;
+    private static final int DISABLED_COLOR = 0x8B8B8B;
+
+    /** Used when a warning sound cannot be measured and its definition fixes no duration. */
+    private static final int DEFAULT_WARNING_TICKS = 40;
 
     private final DoorSettings defaults;
     private final Consumer<DoorSettings> onDone;
@@ -61,6 +66,8 @@ public class DoorSettingsScreen extends Screen {
     private int guiTop;
     private int windowHeight;
     private int linkedY;
+    private int warningY;
+    private Checkbox warningBox;
 
     public DoorSettingsScreen(DoorSettings settings, DoorSettings defaults, Consumer<DoorSettings> onDone) {
         super(Component.translatable(LANG + "title"));
@@ -76,7 +83,7 @@ public class DoorSettingsScreen extends Screen {
         closeSection.setOptions(options(false));
 
         windowHeight = TITLE_HEIGHT + openSection.height() + 6 + LINKED_ROW_HEIGHT + 4 + closeSection.height()
-                + 8 + BUTTON_HEIGHT + MARGIN;
+                + 4 + LINKED_ROW_HEIGHT + 6 + BUTTON_HEIGHT + MARGIN;
         guiLeft = (width - WINDOW_WIDTH) / 2;
         guiTop = (height - windowHeight) / 2;
 
@@ -96,7 +103,20 @@ public class DoorSettingsScreen extends Screen {
         addRenderableWidget(linkedBox);
         y += LINKED_ROW_HEIGHT + 4;
 
-        y = layoutSection(closeSection, y) + 8;
+        y = layoutSection(closeSection, y) + 4;
+
+        warningY = y;
+        Component warningLabel = Component.translatable(LANG + "warning");
+        warningBox = new Checkbox(guiLeft + MARGIN, y, 24 + font.width(warningLabel), 20, warningLabel, settings.warning(), false) {
+            @Override
+            public void onPress() {
+                super.onPress();
+                settings = settings.withWarning(selected());
+            }
+        };
+        addRenderableWidget(warningBox);
+        updateWarningBox();
+        y += LINKED_ROW_HEIGHT + 6;
 
         addRenderableWidget(Button.builder(Component.translatable(LANG + "reset"), button -> {
                     settings = defaults;
@@ -148,7 +168,7 @@ public class DoorSettingsScreen extends Screen {
         if (DoorSoundRegistry.INSTANCE.get(selected) == null)
             options.add(new DoorSoundDefinition(selected,
                     Component.translatable(LANG + "unknown_sound", selected.toString()), null, null, null, null, null,
-                    Integer.MIN_VALUE));
+                    null, null, Integer.MIN_VALUE));
         for (DoorSoundDefinition definition : DoorSoundRegistry.INSTANCE.all())
             if (definition.supports(open))
                 options.add(definition);
@@ -166,11 +186,40 @@ public class DoorSettingsScreen extends Screen {
         if (linked) {
             for (boolean direction : Iterate.trueAndFalse)
                 if (option.supports(direction))
-                    settings = settings.with(direction, option.id(), durationFor(option, direction));
+                    settings = withSound(direction, option);
         } else {
-            settings = settings.with(open, option.id(), durationFor(option, open));
+            settings = withSound(open, option);
         }
+        updateWarningBox();
         DoorSoundPlayer.playPreview(DoorSoundRegistry.INSTANCE.get(option.id()), open);
+    }
+
+    /** @return the settings with the sound of one direction replaced, along with its duration and warning */
+    private DoorSettings withSound(boolean open, DoorSoundDefinition option) {
+        DoorSettings changed = settings.with(open, option.id(), durationFor(option, open));
+        return open ? changed : changed.withWarningDuration(warningDurationFor(option));
+    }
+
+    /** The warning before closing belongs to the closing sound, and lasts as long as its warning sound plays. */
+    private int warningDurationFor(DoorSoundDefinition option) {
+        // a sound this client does not know keeps whatever warning it had
+        if (DoorSoundRegistry.INSTANCE.get(option.id()) == null)
+            return settings.warningDuration();
+        ResourceLocation sound = option.warningSound();
+        if (sound == null)
+            return 0;
+        if (option.warningDuration() != null)
+            return option.warningDuration();
+        int measured = SoundLengths.ticks(sound);
+        return measured > 0 ? measured : DEFAULT_WARNING_TICKS;
+    }
+
+    /** The checkbox can only be used if the closing sound comes with a warning. */
+    private void updateWarningBox() {
+        if (warningBox == null)
+            return;
+        warningBox.active = settings.warningDuration() > 0;
+        warningBox.setTooltip(Tooltip.create(Component.translatable(LANG + (warningBox.active ? "warning.tooltip" : "warning.none"))));
     }
 
     /** The animation takes as long as the sound plays, unless the definition fixes a duration. */
@@ -194,7 +243,8 @@ public class DoorSettingsScreen extends Screen {
         if (open == null)
             settings = settings.with(false, settings.openSound(), settings.closeDuration());
         else if (open.supports(false))
-            settings = settings.with(false, open.id(), durationFor(open, false));
+            settings = withSound(false, open);
+        updateWarningBox();
     }
 
     @Override
@@ -226,6 +276,8 @@ public class DoorSettingsScreen extends Screen {
         renderHeader(guiGraphics, openSection);
         renderHeader(guiGraphics, closeSection);
         guiGraphics.drawString(font, Component.translatable(LANG + "linked"), guiLeft + MARGIN + 24, linkedY + 6, TEXT_COLOR, false);
+        guiGraphics.drawString(font, Component.translatable(LANG + "warning"), guiLeft + MARGIN + 24, warningY + 6,
+                warningBox != null && warningBox.active ? TEXT_COLOR : DISABLED_COLOR, false);
     }
 
     /** Section name on the left, the selected sound and its duration on the right. */

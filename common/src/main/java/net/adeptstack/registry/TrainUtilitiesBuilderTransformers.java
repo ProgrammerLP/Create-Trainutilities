@@ -168,6 +168,11 @@ public class TrainUtilitiesBuilderTransformers {
     }
 
     private static DoorSettings soundDefaults(String sound, int openDuration, int closeDuration) {
-        return new DoorSettings(Main.asResource(sound), openDuration, closeDuration);
+        return soundDefaults(sound, openDuration, closeDuration, 0);
+    }
+
+    /** @param warningDuration ticks trains beep before closing, the length of the sound's warning, 0 for none */
+    private static DoorSettings soundDefaults(String sound, int openDuration, int closeDuration, int warningDuration) {
+        return new DoorSettings(Main.asResource(sound), Main.asResource(sound), openDuration, closeDuration, true, warningDuration);
     }
 }

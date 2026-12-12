@@ -13,7 +13,9 @@
     "NavigationDoorHoldMixin",
     "ContraptionDeferredUpdatesMixin",
     "AbstractContraptionEntityFlushMixin",
-    "BlockEntityTypeAccessor"
+    "BlockEntityTypeAccessor",
+    "ElevatorContraptionDoorHoldMixin",
+    "ElevatorPulleyDoorHoldMixin"
   ],
   "injectors": {
     "defaultRequire": 1

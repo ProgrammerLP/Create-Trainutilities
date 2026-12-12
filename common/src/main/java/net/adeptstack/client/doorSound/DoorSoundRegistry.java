@@ -105,6 +105,8 @@ public class DoorSoundRegistry extends SimpleJsonResourceReloadListener {
                 optionalLocation(json, "close"),
                 optionalInt(json, "open_duration"),
                 optionalInt(json, "close_duration"),
+                optionalLocation(json, "warning"),
+                optionalInt(json, "warning_duration"),
                 GsonHelper.getAsInt(json, "sort", DEFAULT_SORT));
     }
 

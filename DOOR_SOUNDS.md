@@ -7,11 +7,13 @@ Door sounds are defined in small JSON files. They come with Create: Train Doors,
 own** next to them, without any code. Mods can ship them the same way (see [ADDONS.md](ADDONS.md)).
 
 The door animation always takes as long as its sound plays: picking a sound also sets how long the door takes to
-open and to close.
+open and to close. A closing sound can also come with a **warning**, the beeping trains play before their doors
+close.
 
 - [Quick start: a sound in a resource pack](#quick-start-a-sound-in-a-resource-pack)
 - [Definition file reference](#definition-file-reference)
 - [How long the animation takes](#how-long-the-animation-takes)
+- [Warning before closing](#warning-before-closing)
 - [Sound files](#sound-files)
 - [Adding versus replacing](#adding-versus-replacing)
 - [Multiplayer](#multiplayer)
@@ -122,6 +124,8 @@ Subfolders are allowed: `train_door_sounds/trams/old.json` becomes `<namespace>:
 | `icon` | texture path | a bell | Full path of a texture, e.g. `mypack:textures/door_sound/my_train.png`. Missing textures also show the bell. |
 | `open_duration` | ticks | length of the `open` sound | Fixes how long opening takes, see below. 20 ticks are 1 second. |
 | `close_duration` | ticks | length of the `close` sound | Fixes how long closing takes. |
+| `warning` | sound event id | none | Played by trains before their doors close, see [Warning before closing](#warning-before-closing). Belongs to the `close` sound. |
+| `warning_duration` | ticks | length of the `warning` sound | Fixes how long the warning lasts. |
 | `sort` | number | `1000` | Position in the screen, lower comes first. The built-in sounds use 0 to 22. Same numbers are sorted by key. |
 
 Which list a sound appears in depends on what it defines:
@@ -147,6 +151,36 @@ and close in 3.
 - The screen shows the duration next to the selected sound, e.g. "My train · 2.10 s".
 - If a sound cannot be measured and has no fixed duration, the door type's default duration is used.
 
+## Warning before closing
+
+Real trains beep before their doors close. A definition gets that with `warning`:
+
+```json
+{
+  "name": "door_sound.mypack.my_train",
+  "open": "mypack:my_train_open",
+  "close": "mypack:my_train_close",
+  "warning": "mypack:my_train_warning"
+}
+```
+
+`mypack:my_train_warning` is a sound event in `sounds.json`, like the other two.
+
+What happens when a train wants to depart:
+
+1. Doors whose closing sound has a warning stay open and play it.
+2. As soon as the warning is over, the doors close. The warning stops at that moment, even if the file is longer.
+3. The train departs once all doors are closed.
+
+- The warning belongs to the closing sound. Picking a closing sound picks its warning as well.
+- Players can turn the warning off per door in the settings screen ("Beep before closing"). The checkbox is greyed
+  out when the selected closing sound has no warning.
+- The warning lasts as long as its sound file, measured when the closing sound is picked, like the animation
+  durations. `warning_duration` fixes it instead. Without either, for example because the file cannot be measured,
+  it lasts 2 seconds.
+- Only trains warn. Elevators wait for their doors as well, but close them right away.
+- Doors that are not part of a train never warn.
+
 ## Sound files
 
 - **Ogg Vorbis** (`.ogg`), as for every Minecraft sound.
@@ -155,7 +189,8 @@ and close in 3.
 - **Start right away.** The sound starts at the same moment as the animation, silence at the start makes it lag.
 - **Keep the tail short.** The animation lasts as long as the whole file, a long silent or echoing end makes the
   door slow. Cut it, or fix the duration with `open_duration` / `close_duration`.
-- **Typical length**: the built-in sounds are 1.5 to 3 seconds long.
+- **Typical length**: the built-in sounds are 1.5 to 3 seconds long. Warnings of about 2 seconds work well, the
+  train waits that long before the doors start to close.
 
 ## Adding versus replacing
 
@@ -226,6 +261,12 @@ event ...`.
 **The door moves too long or too short.** The animation follows the length of the file, cut silence at its end.
 After changing a file, reload the pack (`F3 + T`) and pick the sound again, doors keep the length they had when
 the sound was picked.
+
+**The checkbox "Beep before closing" is greyed out.** The selected closing sound has no `warning`, or the warning
+was added after the sound was picked: pick the closing sound again.
+
+**No beeping when the train departs.** The warning is turned off for this door, or the closing sound has none. Only
+players within 32 blocks of a door get its warning.
 
 **A bell instead of my icon.** The `icon` path is wrong. It is the full texture path including `textures/` and
 `.png`.

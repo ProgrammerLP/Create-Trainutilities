@@ -273,6 +273,9 @@
   "gui.trainutilities.door_settings.close": "When closing",
   "gui.trainutilities.door_settings.linked": "Closing same as opening",
   "gui.trainutilities.door_settings.linked.tooltip": "Picks the opening and closing sound together",
+  "gui.trainutilities.door_settings.warning": "Beep before closing",
+  "gui.trainutilities.door_settings.warning.tooltip": "Trains play the warning of the closing sound before their doors close, and wait for it before they depart.",
+  "gui.trainutilities.door_settings.warning.none": "The selected closing sound has no warning.",
   "gui.trainutilities.door_settings.unknown_sound": "Unknown sound: %s",
   "gui.trainutilities.door_settings.reset": "Default",
   "gui.trainutilities.door_settings.reset.tooltip": "Resets to the defaults of this door type"

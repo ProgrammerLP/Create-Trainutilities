@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.apache.commons.lang3.tuple.MutablePair;
+import org.jetbrains.annotations.Nullable;
 
 public class TrainDoorHelper {
 
@@ -21,8 +22,11 @@ public class TrainDoorHelper {
 
     /** Extra ticks added to the animation duration to cover block state sync to the clients. */
     public static final int SYNC_BUFFER_TICKS = 3;
-    /** Failsafe: never block a departure for longer than this, e.g. if a door is stuck open. */
-    public static final int MAX_HOLD_TICKS = 200;
+    /**
+     * Failsafe: never block a departure for longer than this, e.g. if a door is stuck open. Leaves room for the
+     * longest warning plus the longest closing animation.
+     */
+    public static final int MAX_HOLD_TICKS = 2 * DoorSettings.MAX_DURATION + 60;
     /** Ticks a close request stays active after the last departure attempt. */
     public static final int REQUEST_LINGER_TICKS = 10;
     /** Below this the train counts as standing still (same threshold Create uses for its doors). */
@@ -54,38 +58,49 @@ public class TrainDoorHelper {
                 continue;
             if (entity.level().isClientSide())
                 return false;
-
-            Contraption contraption = entity.getContraption();
-            if (contraption == null)
-                continue;
-
-            for (MutablePair<StructureTemplate.StructureBlockInfo, MovementContext> actor : contraption.getActors()) {
-                MovementContext context = actor.right;
-                if (context == null || context.localPos == null)
-                    continue;
-
-                StructureTemplate.StructureBlockInfo info = contraption.getBlocks()
-                        .get(context.localPos);
-                if (info == null || !(info.state().getBlock() instanceof TrainSlidingDoorBlock))
-                    continue;
-                // the lower half operates and tracks both halves
-                if (info.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
-                    continue;
-
-                if (TrainSlidingDoorBlockEntity.isOpen(info.state()))
-                    return true;
-                if (context.data.getInt(CLOSING_TICKS) > 0)
-                    return true;
-            }
+            if (hasUnclosedDoors(entity.getContraption()))
+                return true;
         }
 
         return false;
     }
 
     /**
-     * @return whether the train this door belongs to wants to depart and therefore needs the door shut
+     * @return whether the contraption has a sliding door that is open or in the middle of its closing
+     *         animation. Always false on the client.
+     */
+    public static boolean hasUnclosedDoors(@Nullable Contraption contraption) {
+        if (contraption == null || contraption.entity == null || contraption.entity.level().isClientSide())
+            return false;
+
+        for (MutablePair<StructureTemplate.StructureBlockInfo, MovementContext> actor : contraption.getActors()) {
+            MovementContext context = actor.right;
+            if (context == null || context.localPos == null)
+                continue;
+
+            StructureTemplate.StructureBlockInfo info = contraption.getBlocks()
+                    .get(context.localPos);
+            if (info == null || !(info.state().getBlock() instanceof TrainSlidingDoorBlock))
+                continue;
+            // the lower half operates and tracks both halves
+            if (info.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
+                continue;
+
+            if (TrainSlidingDoorBlockEntity.isOpen(info.state()))
+                return true;
+            if (context.data.getInt(CLOSING_TICKS) > 0)
+                return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * @return whether the train or elevator this door belongs to wants to depart and therefore needs the door shut
      */
     public static boolean isDoorCloseRequested(MovementContext context) {
+        if (context.contraption instanceof ElevatorDoorHold elevator)
+            return elevator.trainutilities$isDoorCloseRequested(context.world.getGameTime());
         if (!(context.contraption.entity instanceof CarriageContraptionEntity cce))
             return false;
         Carriage carriage = cce.getCarriage();

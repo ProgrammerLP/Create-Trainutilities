@@ -143,6 +143,7 @@ the block and its item, e.g. `door_my_train` becomes `myaddon:door_my_train`. Ev
 | Method | Default | Effect |
 | --- | --- | --- |
 | `defaultSound(ResourceLocation sound, int openDuration, int closeDuration)` | the vanilla iron door sound, 7 ticks | The sound a placed door starts with, and how long it opens and closes, in ticks (20 ticks = 1 second). See [Default sound](#default-sound). |
+| `defaultSound(ResourceLocation sound, int openDuration, int closeDuration, int warningDuration)` | as above, no warning | Like above, for a sound with a warning: trains beep for `warningDuration` ticks before the doors close. |
 | `defaultSettings(DoorSettings settings)` | as above | Like `defaultSound`, with different sounds for opening and closing. |
 | `tintedGlass()` | off | For semi transparent glass, see [Tinted glass](#tinted-glass). |
 | `folding()` | off | A folding door instead of a sliding one, see [Folding doors](#folding-doors). |
@@ -300,6 +301,16 @@ Different sounds for opening and closing:
         new ResourceLocation("myaddon", "my_train_close"),
         42, 45))
 ```
+
+If the sound definition has a `warning` (trains beep before the doors close, see
+[DOOR_SOUNDS.md](DOOR_SOUNDS.md#warning-before-closing)), pass its length as well, otherwise doors that were never
+configured do not warn:
+
+```java
+.defaultSound(new ResourceLocation("myaddon", "my_train"), 42, 45, 40)
+```
+
+With `DoorSettings` that is `new DoorSettings(openSound, closeSound, 42, 45, true, 40)`.
 
 You can also use a built-in sound, e.g. `new ResourceLocation("trainutilities", "ice")` with 39 and 60 ticks.
 All built-in sounds and their lengths are listed in [DOOR_SOUNDS.md](DOOR_SOUNDS.md#built-in-sounds).

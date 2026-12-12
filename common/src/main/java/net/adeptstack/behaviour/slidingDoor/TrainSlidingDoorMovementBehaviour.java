@@ -17,6 +17,8 @@ import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
 import net.adeptstack.client.doorSound.DoorSoundPlayer;
 import net.adeptstack.compat.SteamNRailsCompat;
+import net.adeptstack.network.ModNetwork;
+import net.adeptstack.network.packets.DoorWarningPacket;
 import net.adeptstack.utils.DoorSettings;
 import net.adeptstack.utils.TrainDoorHelper;
 import net.createmod.catnip.animation.LerpedFloat;
@@ -26,6 +28,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,6 +39,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.List;
 
 public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
 
@@ -43,6 +47,12 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
     private static final int AUTO_CLOSE_TICKS = 180;
     private static final String OPEN = "Open";
     private static final String OPEN_TICKS = "OpenTicks";
+    /** Remaining ticks of the warning before the door closes. */
+    private static final String WARNING_TICKS = "WarningTicks";
+    /** Set once the warning is over, the door may close then. */
+    private static final String WARNED = "Warned";
+    /** Players this close to a door hear its warning, squared. Sounds at full volume carry 16 blocks. */
+    private static final double WARNING_RANGE_SQR = 32 * 32;
 
     String type;
 
@@ -64,8 +74,10 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
             if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
                 return;
             boolean shouldOpen = shouldOpen(context);
-            tickOpen(context, open, shouldOpen);
-            tickAutoClose(context, open, shouldOpen);
+            if (!tickWarning(context, state, open)) {
+                tickOpen(context, open, shouldOpen);
+                tickAutoClose(context, open, shouldOpen);
+            }
             // after this tick's changes: a door that just started closing has to count as closing right away,
             // otherwise the train sees "closed and not closing" for one tick and leaves without waiting
             TrainDoorHelper.trackClosingAnimation(context, isOpenNow(context));
@@ -81,9 +93,65 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
         sdbe.animation.chase(open ? 1 : 0, settings.animationSpeed(open), LerpedFloat.Chaser.LINEAR);
         sdbe.animation.tickChaser();
 
-        if (wasSettled && !sdbe.animation.settled() && shouldPlaySound(context, state))
-            DoorSoundPlayer.playDoorSound(context.world, context.position, settings,
-                    TrainSlidingDoorBlock.getDefaultSettings(state), open);
+        if (wasSettled && !sdbe.animation.settled()) {
+            // the warning ends as soon as the door starts closing
+            if (!open)
+                DoorSoundPlayer.stopWarning(sdbe);
+            if (shouldPlaySound(context, state))
+                DoorSoundPlayer.playDoorSound(context.world, context.position, settings,
+                        TrainSlidingDoorBlock.getDefaultSettings(state), open);
+        }
+    }
+
+    /**
+     * Train doors beep before they close: when the train wants to depart, a door whose closing sound comes with a
+     * warning stays open while the warning plays, and closes afterwards. The train waits for that as well, because
+     * the door is still open. Elevators do not warn.
+     *
+     * @return whether the door has to stay open this tick
+     */
+    private boolean tickWarning(MovementContext context, BlockState state, boolean open) {
+        CompoundTag data = context.data;
+        boolean departing = open && context.contraption.entity instanceof CarriageContraptionEntity
+                && TrainDoorHelper.isDoorCloseRequested(context);
+        if (!departing) {
+            if (data.contains(WARNING_TICKS)) {
+                // called off, e.g. the driver let go of the controls again
+                data.remove(WARNING_TICKS);
+                sendWarning(context, state, false);
+            }
+            data.remove(WARNED);
+            return false;
+        }
+        if (data.getBoolean(WARNED))
+            return false;
+
+        int ticks;
+        if (data.contains(WARNING_TICKS)) {
+            ticks = data.getInt(WARNING_TICKS);
+        } else {
+            DoorSettings settings = DoorSettings.readOrDefault(context.blockEntityData, TrainSlidingDoorBlock.getDefaultSettings(state));
+            ticks = settings.warningTicks();
+            if (ticks > 0)
+                sendWarning(context, state, true);
+        }
+
+        if (ticks <= 0) {
+            data.remove(WARNING_TICKS);
+            data.putBoolean(WARNED, true);
+            return false;
+        }
+        data.putInt(WARNING_TICKS, ticks - 1);
+        return true;
+    }
+
+    /** Tells nearby players to start or stop the warning sound. Only one door of a double door plays it. */
+    private void sendWarning(MovementContext context, BlockState state, boolean start) {
+        if (!(context.world instanceof ServerLevel level) || context.position == null || !shouldPlaySound(context, state))
+            return;
+        List<ServerPlayer> players = level.getPlayers(player -> player.distanceToSqr(context.position) < WARNING_RANGE_SQR);
+        if (!players.isEmpty())
+            ModNetwork.CHANNEL.sendToPlayers(players, new DoorWarningPacket(context.contraption.entity.getId(), context.localPos, start));
     }
 
     private static boolean isOpenNow(MovementContext context) {

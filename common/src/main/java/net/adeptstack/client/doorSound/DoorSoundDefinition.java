@@ -14,11 +14,14 @@ import org.jetbrains.annotations.Nullable;
  * @param closeSound sound event played while closing, null if this definition has none
  * @param openDuration  fixed length of the opening animation in ticks, null to use the length of the sound
  * @param closeDuration fixed length of the closing animation in ticks, null to use the length of the sound
+ * @param warningSound    sound event trains play before the doors close, belongs to the closing sound, null for none
+ * @param warningDuration fixed length of the warning in ticks, null to use the length of the warning sound
  * @param sort       position in the screen, lower comes first
  */
 public record DoorSoundDefinition(ResourceLocation id, Component name, @Nullable ResourceLocation icon,
                                   @Nullable ResourceLocation openSound, @Nullable ResourceLocation closeSound,
-                                  @Nullable Integer openDuration, @Nullable Integer closeDuration, int sort) {
+                                  @Nullable Integer openDuration, @Nullable Integer closeDuration,
+                                  @Nullable ResourceLocation warningSound, @Nullable Integer warningDuration, int sort) {
 
     /** A definition without any sound means "no sound" and can be picked for both directions. */
     public boolean isSilent() {
