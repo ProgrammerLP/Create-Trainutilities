@@ -9,65 +9,6 @@ import net.minecraft.world.level.material.MapColor;
 
 public class ModBlocks {
 
-    //===BUILDING BLOCKS===
-    public static final BlockEntry<Block> PKP_BLOCK_WHITE =
-            TrainUtilitiesBuilderTransformers.DefaultBlock("pkp_block_white", MapColor.TERRACOTTA_WHITE);
-
-    public static final BlockEntry<Block> PKP_BLOCK_BLUE =
-            TrainUtilitiesBuilderTransformers.DefaultBlock("pkp_block_blue", MapColor.TERRACOTTA_BLUE);
-
-    public static final BlockEntry<LineBlock> BUDAPEST_BLOCK_YELLOW =
-            TrainUtilitiesBuilderTransformers.LineBlock("budapest_block_yellow", MapColor.TERRACOTTA_YELLOW);
-
-    public static final BlockEntry<LineBlock> BUDAPEST_BLOCK_BLACK =
-            TrainUtilitiesBuilderTransformers.LineBlock("budapest_block_black", MapColor.TERRACOTTA_BLACK);
-
-    //glass
-    public static final BlockEntry<GlassBlock> FRAMELESS_GLASS =
-            TrainUtilitiesBuilderTransformers.GlassBlock("frameless_glass", MapColor.NONE);
-
-    public static  final  BlockEntry<GlassPaneBlock> FRAMELESS_GLASS_PANE =
-            TrainUtilitiesBuilderTransformers.GlassPaneBlock("frameless_glass_pane", MapColor.NONE);
-
-    //ic(e) line blocks
-    public static final BlockEntry<LineBlock> TOP_REDLINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("top_redline_block", MapColor.TERRACOTTA_WHITE);
-
-    public static final BlockEntry<LineBlock> BOTTOM_REDLINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("bottom_redline_block", MapColor.TERRACOTTA_WHITE);
-
-    public static final BlockEntry<LineBlock> LEFTSLOPED_REDLINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("leftsloped_redline_block", MapColor.TERRACOTTA_WHITE);
-
-    public static final BlockEntry<LineBlock> RIGHTSLOPED_REDLINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("rightsloped_redline_block", MapColor.TERRACOTTA_WHITE);
-
-    //pkp ic blocks
-    public static final BlockEntry<LineBlock> PKP_IC_TOP_GREEN_LINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_top_green_line_block", MapColor.TERRACOTTA_WHITE);
-
-    public static final BlockEntry<LineBlock> PKP_IC_TOP_YELLOW_LINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_top_yellow_line_block", MapColor.TERRACOTTA_WHITE);
-
-    public static final BlockEntry<LineBlock> PKP_IC_TOP_BLUE_LINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_top_blue_line_block", MapColor.TERRACOTTA_WHITE);
-
-    public static final BlockEntry<LineBlock> PKP_IC_BOTTOM_GREEN_LINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_bottom_green_line_block", MapColor.TERRACOTTA_WHITE);
-
-    public static final BlockEntry<LineBlock> PKP_IC_BOTTOM_YELLOW_LINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_bottom_yellow_line_block", MapColor.TERRACOTTA_WHITE);
-
-    public static final BlockEntry<LineBlock> PKP_IC_BOTTOM_BLUE_LINE_BLOCK =
-            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_bottom_blue_line_block", MapColor.TERRACOTTA_WHITE);
-
-    //cis blocks
-    public static final BlockEntry<LineBlock> CIS_AMENDORF_BLOCK_1 =
-            TrainUtilitiesBuilderTransformers.LineBlock("cis_amendorf_block_1", MapColor.COLOR_GREEN);
-
-    public static final BlockEntry<LineBlock> CIS_AMENDORF_BLOCK_2 =
-            TrainUtilitiesBuilderTransformers.LineBlock("cis_amendorf_block_2", MapColor.COLOR_GREEN);
-
     //===DOORS===
     public static final BlockEntry<TrainSlidingDoorBlock> DOOR_ICE =
             TrainUtilitiesBuilderTransformers.TrainSlidingDoor("ice", false, MapColor.TERRACOTTA_WHITE);
@@ -193,6 +134,65 @@ public class ModBlocks {
 
     public static final BlockEntry<TrainSlidingDoorBlock> DOOR_STRIPPED_SPRUCE =
             TrainUtilitiesBuilderTransformers.TrainSlidingDoor("stripped_spruce", false, MapColor.WOOD);
+
+    //===BUILDING BLOCKS===
+    public static final BlockEntry<Block> PKP_BLOCK_WHITE =
+            TrainUtilitiesBuilderTransformers.DefaultBlock("pkp_block_white", MapColor.TERRACOTTA_WHITE);
+
+    public static final BlockEntry<Block> PKP_BLOCK_BLUE =
+            TrainUtilitiesBuilderTransformers.DefaultBlock("pkp_block_blue", MapColor.TERRACOTTA_BLUE);
+
+    public static final BlockEntry<LineBlock> BUDAPEST_BLOCK_YELLOW =
+            TrainUtilitiesBuilderTransformers.LineBlock("budapest_block_yellow", MapColor.TERRACOTTA_YELLOW);
+
+    public static final BlockEntry<LineBlock> BUDAPEST_BLOCK_BLACK =
+            TrainUtilitiesBuilderTransformers.LineBlock("budapest_block_black", MapColor.TERRACOTTA_BLACK);
+
+    //glass
+    public static final BlockEntry<GlassBlock> FRAMELESS_GLASS =
+            TrainUtilitiesBuilderTransformers.GlassBlock("frameless_glass", MapColor.NONE);
+
+    public static  final  BlockEntry<GlassPaneBlock> FRAMELESS_GLASS_PANE =
+            TrainUtilitiesBuilderTransformers.GlassPaneBlock("frameless_glass_pane", MapColor.NONE);
+
+    //ic(e) line blocks
+    public static final BlockEntry<LineBlock> TOP_REDLINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("top_redline_block", MapColor.TERRACOTTA_WHITE);
+
+    public static final BlockEntry<LineBlock> BOTTOM_REDLINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("bottom_redline_block", MapColor.TERRACOTTA_WHITE);
+
+    public static final BlockEntry<LineBlock> LEFTSLOPED_REDLINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("leftsloped_redline_block", MapColor.TERRACOTTA_WHITE);
+
+    public static final BlockEntry<LineBlock> RIGHTSLOPED_REDLINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("rightsloped_redline_block", MapColor.TERRACOTTA_WHITE);
+
+    //pkp ic blocks
+    public static final BlockEntry<LineBlock> PKP_IC_TOP_GREEN_LINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_top_green_line_block", MapColor.TERRACOTTA_WHITE);
+
+    public static final BlockEntry<LineBlock> PKP_IC_TOP_YELLOW_LINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_top_yellow_line_block", MapColor.TERRACOTTA_WHITE);
+
+    public static final BlockEntry<LineBlock> PKP_IC_TOP_BLUE_LINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_top_blue_line_block", MapColor.TERRACOTTA_WHITE);
+
+    public static final BlockEntry<LineBlock> PKP_IC_BOTTOM_GREEN_LINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_bottom_green_line_block", MapColor.TERRACOTTA_WHITE);
+
+    public static final BlockEntry<LineBlock> PKP_IC_BOTTOM_YELLOW_LINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_bottom_yellow_line_block", MapColor.TERRACOTTA_WHITE);
+
+    public static final BlockEntry<LineBlock> PKP_IC_BOTTOM_BLUE_LINE_BLOCK =
+            TrainUtilitiesBuilderTransformers.LineBlock("pkp_ic_bottom_blue_line_block", MapColor.TERRACOTTA_WHITE);
+
+    //cis blocks
+    public static final BlockEntry<LineBlock> CIS_AMENDORF_BLOCK_1 =
+            TrainUtilitiesBuilderTransformers.LineBlock("cis_amendorf_block_1", MapColor.COLOR_GREEN);
+
+    public static final BlockEntry<LineBlock> CIS_AMENDORF_BLOCK_2 =
+            TrainUtilitiesBuilderTransformers.LineBlock("cis_amendorf_block_2", MapColor.COLOR_GREEN);
 
     //TESTBLOCKS
 

@@ -26,7 +26,6 @@ import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBeh
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 import static net.adeptstack.Main.REGISTRATE;
-import static net.adeptstack.registry.ModTabs.TRAINUTILS_TAB;
 
 @SuppressWarnings({"unused","removal"})
 public class TrainUtilitiesBuilderTransformers {
@@ -41,7 +40,7 @@ public class TrainUtilitiesBuilderTransformers {
                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
                 .item()
-                .tab(TRAINUTILS_TAB.getKey())
+                .tab(ModTabs.DOORS_TAB.getKey())
                 .build()
                 .register();
     }
@@ -56,7 +55,7 @@ public class TrainUtilitiesBuilderTransformers {
                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
                 .item()
-                .tab(TRAINUTILS_TAB.getKey())
+                .tab(ModTabs.DOORS_TAB.getKey())
                 .build()
                 .register();
     }
@@ -70,7 +69,7 @@ public class TrainUtilitiesBuilderTransformers {
                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
                 .item()
-                .tab(TRAINUTILS_TAB.getKey())
+                .tab(ModTabs.DOORS_TAB.getKey())
                 .build()
                 .register();
     }
@@ -86,7 +85,7 @@ public class TrainUtilitiesBuilderTransformers {
                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
                 .item()
                 .tag(ModTags.AllItemTags.LINE_BLOCKS.tag)
-                .tab(TRAINUTILS_TAB.getKey())
+                .tab(ModTabs.DOORS_TAB.getKey())
                 .build()
                 .register();
     }
