@@ -1,6 +1,10 @@
 <img style="border-radius: 15px;" width="100%" src="https://cdn.modrinth.com/data/cached_images/a635c36ba47a58fc5de5b3e084aa9e25c1871f0c_0.webp">
 
-Mod that adds custom sliding doors with realistic opening & closing sounds and station blocks, and also building blocks for stations and trains.
+# Create: Train Doors
+
+Adds train sliding doors with realistic opening and closing sounds, and building blocks for trains and stations.
+
+Formerly known as **Create: TrainUtilities**. Worlds keep working: the mod id is still `trainutilities`.
 
 <a href="https://discord.gg/DkcprwueFj" title="Feel free to join our discord to see development updates and give feedback!">
 <img style="border-radius: 15px;" src="https://discord.com/api/guilds/1248636479627071488/widget.png?style=banner2">
@@ -25,20 +29,18 @@ Mod that adds custom sliding doors with realistic opening & closing sounds and s
 ... and MORE!
 <br>
 
-### Platform Blocks
-<div style="display: flex;">
-<img style="border-radius: 15px;" width="49.5%" height="auto" src="https://cdn.modrinth.com/data/cached_images/61ac8022a74457ccbd7475b924eed414b2e49c03.png" alt="img_one">
-
-<img style="border-radius: 15px; margin-left: 20px;" width="49.5%" src="https://cdn.modrinth.com/data/cached_images/e1c85d452b513e3de02fd9bc613853b08cc97b18.png" alt="img_two">
-</div>
-... and MORE! 
-<br>
-
 ### More Features
-- Opening & Closing sounds
+- separate opening and closing sounds, chosen per door (sneak and right click a door)
+- the door animation takes exactly as long as its sound
+- copy door settings to other doors with Create's clipboard
+- trains wait until all their doors are closed before they depart
 - auto closing doors
 - doors can be controlled on all carriages
 - and more!
+
+### Add your own
+- [Door sounds](DOOR_SOUNDS.md): add door sounds with a resource pack, no code needed
+- [Addon doors](ADDONS.md): add your own train doors from another mod
 
 ## Languages
 - English
@@ -50,6 +52,8 @@ Mod that adds custom sliding doors with realistic opening & closing sounds and s
 
 ## Important!
 You should always back up your world before installing a mod update to protect your world from damage.
+
+Version 4 removes the platform blocks and the noise isolation walls. They live on in Create TrackSta. Placed blocks of these types disappear when a world is opened with version 4.
 
 ## Credits
 [Credits](https://github.com/ProgrammerLP/Create-Trainutilities/wiki/Credits)

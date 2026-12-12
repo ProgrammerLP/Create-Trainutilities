@@ -3,25 +3,11 @@ package net.adeptstack.registry;
 import com.simibubi.create.content.decoration.palettes.GlassPaneBlock;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
-import net.adeptstack.blocks.panelBlocks.IsoWallBlock;
-import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockCH;
-import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockDE;
-import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockNL;
 import net.adeptstack.blocks.LineBlock;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.material.MapColor;
 
 public class ModBlocks {
-
-    //===PLATFORM BLOCKS===
-    public static final BlockEntry<PlatformBlockDE> DE_PLATFORM_BLOCK =
-            TrainUtilitiesBuilderTransformers.DEPlatformBlock("de_platform_block", MapColor.NONE);
-
-    public static final BlockEntry<PlatformBlockNL> NL_PLATFORM_BLOCK =
-            TrainUtilitiesBuilderTransformers.NLPlatformBlock("nl_platform_block", MapColor.NONE);
-
-    public static final BlockEntry<PlatformBlockCH> CH_PLATFORM_BLOCK =
-            TrainUtilitiesBuilderTransformers.CHPlatformBlock("ch_platform_block", MapColor.NONE);
 
     //===BUILDING BLOCKS===
     public static final BlockEntry<Block> PKP_BLOCK_WHITE =
@@ -81,13 +67,6 @@ public class ModBlocks {
 
     public static final BlockEntry<LineBlock> CIS_AMENDORF_BLOCK_2 =
             TrainUtilitiesBuilderTransformers.LineBlock("cis_amendorf_block_2", MapColor.COLOR_GREEN);
-
-    //noise isolation walls
-    public static final BlockEntry<IsoWallBlock> ISO_WALL_BLOCK =
-            TrainUtilitiesBuilderTransformers.IsoWallBlock("iso_wall_block", MapColor.COLOR_CYAN);
-
-    public static final BlockEntry<IsoWallBlock> ISO_WALL_BLOCK_GREEN =
-            TrainUtilitiesBuilderTransformers.IsoWallBlock("iso_wall_block_green", MapColor.COLOR_LIGHT_GREEN);
 
     //===DOORS===
     public static final BlockEntry<TrainSlidingDoorBlock> DOOR_ICE =

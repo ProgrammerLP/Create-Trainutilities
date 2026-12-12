@@ -11,13 +11,9 @@ import net.adeptstack.api.TrainDoorBuilder;
 import net.adeptstack.api.TrainDoorsAPI;
 import net.adeptstack.behaviour.doorBlock.DoorBlockMovementBehaviour;
 import net.adeptstack.behaviour.doorBlock.DoorBlockMovingInteraction;
-import net.adeptstack.blocks.panelBlocks.IsoWallBlock;
-import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockCH;
 import net.adeptstack.utils.DoorSettings;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
 import net.adeptstack.blocks.LineBlock;
-import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockDE;
-import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockNL;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -34,51 +30,6 @@ import static net.adeptstack.registry.ModTabs.TRAINUTILS_TAB;
 
 @SuppressWarnings({"unused","removal"})
 public class TrainUtilitiesBuilderTransformers {
-
-    public static BlockEntry<PlatformBlockDE> DEPlatformBlock(String id, MapColor color) {
-        return REGISTRATE
-                .block(id, PlatformBlockDE::new)
-                .initialProperties(() -> Blocks.IRON_BARS)
-                .properties(p -> p.mapColor(color)
-                        .sound(SoundType.METAL))
-                .transform(pickaxeOnly())
-                .tag(ModTags.AllBlockTags.PLATFORM_BLOCKS.tag)
-                .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
-                .item()
-                .tag(ModTags.AllItemTags.PLATFORM_BLOCKS.tag)
-                .build()
-                .register();
-    }
-
-    public static BlockEntry<PlatformBlockNL> NLPlatformBlock(String id, MapColor color) {
-        return REGISTRATE
-                .block(id, PlatformBlockNL::new)
-                .initialProperties(() -> Blocks.IRON_BARS)
-                .properties(p -> p.mapColor(color)
-                        .sound(SoundType.METAL))
-                .transform(pickaxeOnly())
-                .tag(ModTags.AllBlockTags.PLATFORM_BLOCKS.tag)
-                .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
-                .item()
-                .tag(ModTags.AllItemTags.PLATFORM_BLOCKS.tag)
-                .build()
-                .register();
-    }
-
-    public static BlockEntry<PlatformBlockCH> CHPlatformBlock(String id, MapColor color) {
-        return REGISTRATE
-                .block(id, PlatformBlockCH::new)
-                .initialProperties(() -> Blocks.IRON_BARS)
-                .properties(p -> p.mapColor(color)
-                        .sound(SoundType.METAL))
-                .transform(pickaxeOnly())
-                .tag(ModTags.AllBlockTags.PLATFORM_BLOCKS.tag)
-                .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
-                .item()
-                .tag(ModTags.AllItemTags.PLATFORM_BLOCKS.tag)
-                .build()
-                .register();
-    }
 
     public static BlockEntry<GlassBlock> GlassBlock(String id, MapColor color) {
         return REGISTRATE
@@ -120,19 +71,6 @@ public class TrainUtilitiesBuilderTransformers {
                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
                 .item()
                 .tab(TRAINUTILS_TAB.getKey())
-                .build()
-                .register();
-    }
-
-    public static BlockEntry<IsoWallBlock> IsoWallBlock(String id, MapColor color) {
-        return REGISTRATE
-                .block(id, IsoWallBlock::new)
-                .initialProperties(() -> Blocks.IRON_BARS)
-                .properties(p -> p.mapColor(MapColor.WOOL)
-                        .sound(SoundType.METAL))
-                .transform(pickaxeOnly())
-                .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
-                .item()
                 .build()
                 .register();
     }

@@ -14,8 +14,6 @@
   "block.trainutilities.pkp_block_blue": "PKP Intercity 方块（蓝色）",
   "block.trainutilities.cis_amendorf_block_1": "CIS 阿门多夫方块（类型 1）",
   "block.trainutilities.cis_amendorf_block_2": "CIS 阿门多夫方块（类型 2）",
-  "block.trainutilities.iso_wall_block": "隔音墙",
-  "block.trainutilities.iso_wall_block_green": "隔音墙（绿色）",
   "block.trainutilities.frameless_glass_pane": "无框玻璃板",
   "block.trainutilities.budapest_block_black": "布达佩斯方块（黑色）",
   "block.trainutilities.budapest_block_yellow": "布达佩斯方块（黄色）",
@@ -179,9 +177,6 @@
   "block.trainutilities.door_1996_stock.tooltip.condition1": "主手为空时，按住 Shift 右键。",
   "block.trainutilities.door_1996_stock.tooltip.behaviour1": "打开菜单以 _更改_ _车门音效_。",
 
-  "block.trainutilities.de_platform_block": "德式站台方块",
-  "block.trainutilities.nl_platform_block": "荷式站台方块",
-  "block.trainutilities.ch_platform_block": "瑞士式站台方块",
 
   "item.trainutilities.processing_unit": "处理单元",
   "item.trainutilities.sound_unit": "声音单元",
@@ -238,8 +233,6 @@
   "sound.trainutilities.door_1996_stock_open": "1996 型车门开启",
   "sound.trainutilities.door_1996_stock_close": "1996 型车门关闭",
 
-  "advancement.trainutilities.platform_block": "现代时代！",
-  "advancement.trainutilities.platform_block.description": "获得一个站台方块",
   "advancement.trainutilities.doors": "这就是「现实」吗？",
   "advancement.trainutilities.doors.description": "获得一个新的 机械动力：列车实用 的车门",
   "advancement.trainutilities.incomplete_prototype_doors": "初稿！",
@@ -247,13 +240,9 @@
   "advancement.trainutilities.door_ingrediants": "组件仓库",
   "advancement.trainutilities.door_ingrediants.description": "拥有至少一种基础车门组件",
 
-  "itemGroup.trainutilities.trainutils_tab": "机械动力：列车实用",
-  "itemGroup.trainutilities.doors_tab": "机械动力：列车实用 - 车门",
+  "itemGroup.trainutilities.trainutils_tab": "机械动力：列车车门 - 建筑方块",
+  "itemGroup.trainutilities.doors_tab": "机械动力：列车车门",
 
-  "gui.trainutilities.selection_screen.blockplacementscreen_de": "德式站台方块",
-  "gui.trainutilities.selection_screen.blockplacementscreen_nl": "荷式站台方块",
-  "gui.trainutilities.selection_screen.blockplacementscreen_ch": "瑞士式站台方块",
-  "gui.trainutilities.selection_screen.changeDoorSoundScreen": "更换车门音效",
 
   "gui.trainutilities.tooltip.default_sound": "默认车门音效",
   "gui.trainutilities.tooltip.ice_sound": "DB ICE 车门音效",

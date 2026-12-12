@@ -6,10 +6,10 @@ license = "AGPL-3"
 [[mods]]
 modId = "trainutilities"
 version = "${version}"
-displayName = "Create: TrainUtilities"
+displayName = "Create: Train Doors"
 authors = "ProgrammerLP"
 description = '''
-Mod that adds custom sliding doors with realistic opening & closing sounds and station blocks, and also building blocks for stations and trains.
+Adds train sliding doors with realistic opening and closing sounds, and building blocks for trains and stations.
 '''
 logoFile = "mod_icon.png"
 
@@ -41,7 +41,7 @@ versionRange="[0.5.1.f,]"
 ordering="NONE"
 side="BOTH"
 
-# Optional, enables the Steam 'n' Rails sliding door modes on TrainUtilities doors
+# Optional, enables the Steam 'n' Rails sliding door modes on the train doors
 [[dependencies.trainutilities]]
 modId="railways"
 mandatory=false

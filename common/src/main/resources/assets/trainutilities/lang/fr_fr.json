@@ -14,8 +14,6 @@
   "block.trainutilities.pkp_block_blue": "Bloc intercité PKP bleu",
   "block.trainutilities.cis_amendorf_block_1": "Bloc CIS Amendorf (Type 1)",
   "block.trainutilities.cis_amendorf_block_2": "Bloc CIS Amendorf (Type 2)",
-  "block.trainutilities.iso_wall_block": "Mur d'isolation phonique",
-  "block.trainutilities.iso_wall_block_green": "Mur d'isolation phonique (Vert)",
   "block.trainutilities.frameless_glass_pane": "Vitre sans cadre",
   "block.trainutilities.budapest_block_black": "Bloc Budapest noir",
   "block.trainutilities.budapest_block_yellow": "Bloc Budapest jaune",
@@ -179,9 +177,6 @@
   "block.trainutilities.door_1996_stock.tooltip.condition1": "Lorsque Maj + clic droit avec la main principale vide.",
   "block.trainutilities.door_1996_stock.tooltip.behaviour1": "Ouvre un menu pour _changer_ le _son de la porte_.",
 
-  "block.trainutilities.de_platform_block": "Panneau de quai allemand",
-  "block.trainutilities.nl_platform_block": "Panneau de quai néerlandais",
-  "block.trainutilities.ch_platform_block": "Panneau de quai suisse",
 
   "item.trainutilities.processing_unit": "Unité de traitement",
   "item.trainutilities.sound_unit": "Barre de son",
@@ -238,22 +233,16 @@
   "sound.trainutilities.door_1996_stock_open": "La porte du 1996 Stock s'ouvre",
   "sound.trainutilities.door_1996_stock_close": "La porte du 1996 Stock se ferme",
 
-  "advancement.trainutilities.platform_block": "L'ère moderne !",
-  "advancement.trainutilities.platform_block.description": "Recevoir un panneau de quai",
   "advancement.trainutilities.doors": "Est-ce cela la RÉALITÉ ?",
-  "advancement.trainutilities.doors.description": "Recevez l'une des nouvelles portes Create: TrainUtilities",
+  "advancement.trainutilities.doors.description": "Recevez l'une des nouvelles portes Create: Train Doors",
   "advancement.trainutilities.incomplete_prototype_doors": "Une première ébauche !",
   "advancement.trainutilities.incomplete_prototype_doors.description": "Ça grince et ça se bloque.",
   "advancement.trainutilities.door_ingrediants": "Entrepôt de composants",
   "advancement.trainutilities.door_ingrediants.description": "Posséder au moins un composant de porte de base",
 
-  "itemGroup.trainutilities.trainutils_tab": "Create: TrainUtilities",
-  "itemGroup.trainutilities.doors_tab": "Create: TrainUtilities - Doors",
+  "itemGroup.trainutilities.trainutils_tab": "Create: Train Doors - Blocs de construction",
+  "itemGroup.trainutilities.doors_tab": "Create: Train Doors",
 
-  "gui.trainutilities.selection_screen.blockplacementscreen_de": "Panneau de quai allemand",
-  "gui.trainutilities.selection_screen.blockplacementscreen_nl": "Panneau de quai néerlandais",
-  "gui.trainutilities.selection_screen.blockplacementscreen_ch": "Panneau de quai suisse",
-  "gui.trainutilities.selection_screen.changeDoorSoundScreen": "Changer les sons des portes",
 
   "gui.trainutilities.tooltip.default_sound": "Son de porte par défaut",
   "gui.trainutilities.tooltip.ice_sound": "Son de porte DB ICE",

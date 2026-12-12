@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Keeps a scheduled train at its station until all Train Utilities sliding doors have finished
+ * Keeps a scheduled train at its station until all train sliding doors have finished
  * closing. Cancelling the navigation tick right before {@code leaveStation()} is the same thing
  * Create does while a train is waiting for a red signal, so the train simply stays put.
  */

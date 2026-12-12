@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Holds a train in place until all Train Utilities sliding doors have finished closing.
+ * Holds a train in place until all train sliding doors have finished closing.
  * This mixin covers manually driven trains, scheduled ones are handled in
  * {@link NavigationDoorHoldMixin}.
  */

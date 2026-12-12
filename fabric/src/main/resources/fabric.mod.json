@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "trainutilities",
   "version": "${version}",
-  "name": "Create: TrainUtilities",
-  "description": "Mod that adds custom sliding doors with realistic opening & closing sounds and station blocks, and also building blocks for stations and trains.",
+  "name": "Create: Train Doors",
+  "description": "Adds train sliding doors with realistic opening and closing sounds, and building blocks for trains and stations.",
   "authors": [
     "ProgrammerLP"
   ],
