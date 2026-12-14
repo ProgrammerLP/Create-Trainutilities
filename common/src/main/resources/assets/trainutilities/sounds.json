@@ -71,6 +71,15 @@
       }
     ]
   },
+  "door_flirt_warning": {
+    "subtitle": "sound.trainutilities.door_flirt_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_flirt_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_sw_nyc_open": {
     "subtitle": "sound.trainutilities.door_sw_nyc_open",
     "sounds": [

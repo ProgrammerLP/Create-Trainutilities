@@ -145,7 +145,7 @@ public class TrainUtilitiesBuilderTransformers {
             case "ice", "ice_top" -> soundDefaults("ice", 39, 60);
             case "ic2" -> soundDefaults("ic2", 45, 41);
             case "rrx", "goahead_desiro" -> soundDefaults("rrx", 43, 41);
-            case "flirt", "flirt_vias", "ungarian_flirt" -> soundDefaults("flirt", 44, 59);
+            case "flirt", "flirt_vias", "ungarian_flirt" -> soundDefaults("flirt", 44, 59, 59);
             case "sw_nyc" -> soundDefaults("sw_nyc", 42, 44);
             case "pkp_ic_white", "pkp_ic_blue" -> soundDefaults("pkp_ic", 44, 45);
             case "ic" -> soundDefaults("ic", 40, 46);

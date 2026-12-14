@@ -218,31 +218,31 @@ use the door type's built-in default durations, which are fixed numbers and do n
 
 These come with Create: Train Doors. Their files are in `assets/trainutilities/sounds/`.
 
-| Key | Name | Opening | Closing |
-| --- | --- | --- | --- |
-| `trainutilities:standard` | default door sound (vanilla iron door) | 0.35 s (fixed) | 0.35 s (fixed) |
-| `trainutilities:none` | no sound | – | – |
-| `trainutilities:ice` | DB ICE door sound | 1.96 s | 2.98 s |
-| `trainutilities:ic2` | DB IC2 door sound | 2.23 s | 2.03 s |
-| `trainutilities:rrx` | Desiro HC door sound | 2.14 s | 2.04 s |
-| `trainutilities:flirt` | Stadler Flirt door sound | 2.19 s | 2.94 s |
-| `trainutilities:sw_nyc` | NYC subway door sound | 2.09 s | 2.20 s |
-| `trainutilities:pkp_ic` | PKP IC door sound | 2.22 s | 2.24 s |
-| `trainutilities:ic` | DB IC door sound | 2.01 s | 2.28 s |
-| `trainutilities:elevator` | elevator door sound | 1.75 s | 1.50 s |
-| `trainutilities:london_1973_stock` | London 1973 stock door sound | 1.92 s | 2.02 s |
-| `trainutilities:london_s7_stock` | London S7 stock door sound | 1.98 s | 2.09 s |
-| `trainutilities:london_overground` | London Overground door sound | 2.16 s | 2.04 s |
-| `trainutilities:railjet` | ÖBB Railjet door sound | 2.06 s | 2.28 s |
-| `trainutilities:sbahn` | S-Bahn door sound | 2.62 s | 2.03 s |
-| `trainutilities:talent` | Talent door sound | 2.46 s | 2.37 s |
-| `trainutilities:caf_urbos_3` | CAF Urbos door sound | 2.06 s | 2.08 s |
-| `trainutilities:subway` | subway door sound | 1.62 s | 1.64 s |
-| `trainutilities:ice_modern` | modern DB ICE door sound | 2.35 s | 2.01 s |
-| `trainutilities:class_350` | Class 350 door sound | 2.04 s | 2.04 s |
-| `trainutilities:class_390` | Class 390 door sound | 2.49 s | 2.00 s |
-| `trainutilities:class_450` | Class 450 door sound | 2.00 s | 2.01 s |
-| `trainutilities:1996_stock` | 1996 Stock door sound | 2.01 s | 2.05 s |
+| Key | Name | Opening | Closing | Warning |
+| --- | --- | --- | --- | --- |
+| `trainutilities:standard` | default door sound (vanilla iron door) | 0.35 s (fixed) | 0.35 s (fixed) | – |
+| `trainutilities:none` | no sound | – | – | – |
+| `trainutilities:ice` | DB ICE door sound | 1.96 s | 2.98 s | – |
+| `trainutilities:ic2` | DB IC2 door sound | 2.23 s | 2.03 s | – |
+| `trainutilities:rrx` | Desiro HC door sound | 2.14 s | 2.04 s | – |
+| `trainutilities:flirt` | Stadler Flirt door sound | 2.19 s | 2.94 s | 2.95 s |
+| `trainutilities:sw_nyc` | NYC subway door sound | 2.09 s | 2.20 s | – |
+| `trainutilities:pkp_ic` | PKP IC door sound | 2.22 s | 2.24 s | – |
+| `trainutilities:ic` | DB IC door sound | 2.01 s | 2.28 s | – |
+| `trainutilities:elevator` | elevator door sound | 1.75 s | 1.50 s | – |
+| `trainutilities:london_1973_stock` | London 1973 stock door sound | 1.92 s | 2.02 s | – |
+| `trainutilities:london_s7_stock` | London S7 stock door sound | 1.98 s | 2.09 s | – |
+| `trainutilities:london_overground` | London Overground door sound | 2.16 s | 2.04 s | – |
+| `trainutilities:railjet` | ÖBB Railjet door sound | 2.06 s | 2.28 s | – |
+| `trainutilities:sbahn` | S-Bahn door sound | 2.62 s | 2.03 s | – |
+| `trainutilities:talent` | Talent door sound | 2.46 s | 2.37 s | – |
+| `trainutilities:caf_urbos_3` | CAF Urbos door sound | 2.06 s | 2.08 s | – |
+| `trainutilities:subway` | subway door sound | 1.62 s | 1.64 s | – |
+| `trainutilities:ice_modern` | modern DB ICE door sound | 2.35 s | 2.01 s | – |
+| `trainutilities:class_350` | Class 350 door sound | 2.04 s | 2.04 s | – |
+| `trainutilities:class_390` | Class 390 door sound | 2.49 s | 2.00 s | – |
+| `trainutilities:class_450` | Class 450 door sound | 2.00 s | 2.01 s | – |
+| `trainutilities:1996_stock` | 1996 Stock door sound | 2.01 s | 2.05 s | – |
 
 ## Troubleshooting
 

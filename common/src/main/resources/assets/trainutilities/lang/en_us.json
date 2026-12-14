@@ -200,6 +200,7 @@
   "sound.trainutilities.door_ic2_close": "IC2 door closes",
   "sound.trainutilities.door_flirt_open": "Stadler Flirt door opens",
   "sound.trainutilities.door_flirt_close": "Stadler Flirt door closes",
+  "sound.trainutilities.door_flirt_warning": "Stadler Flirt door beeps",
   "sound.trainutilities.door_sw_nyc_open": "new york city subway door opens",
   "sound.trainutilities.door_sw_nyc_close": "new york city subway door closes",
   "sound.trainutilities.door_pkp_ic_open": "PKP intercity door opens",

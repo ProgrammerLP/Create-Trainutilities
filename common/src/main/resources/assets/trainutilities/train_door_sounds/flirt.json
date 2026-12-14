@@ -3,5 +3,6 @@
   "icon": "trainutilities:textures/item/door_flirt.png",
   "open": "trainutilities:door_flirt_open",
   "close": "trainutilities:door_flirt_close",
+  "warning": "trainutilities:door_flirt_warning",
   "sort": 5
 }

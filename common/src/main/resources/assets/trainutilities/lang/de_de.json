@@ -198,6 +198,7 @@
   "sound.trainutilities.door_ic2_close": "IC2 Tür schließt",
   "sound.trainutilities.door_flirt_open": "Stadler Flirt Tür öffnet ",
   "sound.trainutilities.door_flirt_close": "Stadler Flirt Tür schließt",
+  "sound.trainutilities.door_flirt_warning": "Stadler Flirt Tür piept",
   "sound.trainutilities.door_sw_nyc_open": "New York City U-Bahn Tür öffnet",
   "sound.trainutilities.door_sw_nyc_close": "New York City U-Bahn Tür schließt",
   "sound.trainutilities.door_pkp_ic_open": "PKP Intercity Tür öffnet",
