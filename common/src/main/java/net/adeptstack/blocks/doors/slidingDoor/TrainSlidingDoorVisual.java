@@ -5,14 +5,19 @@ import dev.engine_room.flywheel.api.visual.DynamicVisual;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
+import dev.engine_room.flywheel.api.model.Model;
+import dev.engine_room.flywheel.lib.model.ModelUtil;
 import dev.engine_room.flywheel.lib.model.Models;
+import dev.engine_room.flywheel.lib.model.baked.BakedModelBuilder;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual;
+import dev.engine_room.flywheel.lib.util.RendererReloadCache;
 import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
 import net.adeptstack.registry.ModPartialModels;
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.math.AngleHelper;
 import net.minecraft.core.Direction;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.DoorBlock;
@@ -31,6 +36,20 @@ import java.util.function.Consumer;
  * The transformations are the same as in the renderer, keep both in sync.
  */
 public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidingDoorBlockEntity> implements SimpleDynamicVisual {
+
+    // Leaves of folding doors are partial models, which have no block state Flywheel could take the render type
+    // from, so it would draw them solid: see-through pixels of windows came out white. They get the render type
+    // the renderer uses instead. Flywheel clears these caches when resources are reloaded.
+    private static final RendererReloadCache<PartialModel, Model> CUTOUT_LEAVES =
+            new RendererReloadCache<>(partial -> leafModel(partial, RenderType.cutoutMipped()));
+    private static final RendererReloadCache<PartialModel, Model> TRANSLUCENT_LEAVES =
+            new RendererReloadCache<>(partial -> leafModel(partial, RenderType.translucent()));
+
+    private static Model leafModel(PartialModel partial, RenderType renderType) {
+        return BakedModelBuilder.create(partial.get())
+                .materialFunc((ignored, shaded) -> ModelUtil.getMaterial(renderType, shaded))
+                .build();
+    }
 
     /** Sliding doors: the closed block models of the lower and the upper half. Null for folding doors. */
     @Nullable
@@ -57,11 +76,13 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
         Couple<PartialModel> leaves = ((TrainSlidingDoorBlock) blockState.getBlock()).isFoldingDoor()
                 ? ModPartialModels.FOLDING_DOORS.get(BuiltInRegistries.BLOCK.getKey(blockState.getBlock())) : null;
         if (leaves != null) {
+            RendererReloadCache<PartialModel, Model> models = ((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass()
+                    ? TRANSLUCENT_LEAVES : CUTOUT_LEAVES;
             lower = null;
             upper = null;
-            leftLeaf = instancerProvider().instancer(InstanceTypes.TRANSFORMED, Models.partial(leaves.getFirst()))
+            leftLeaf = instancerProvider().instancer(InstanceTypes.TRANSFORMED, models.get(leaves.getFirst()))
                     .createInstance();
-            rightLeaf = instancerProvider().instancer(InstanceTypes.TRANSFORMED, Models.partial(leaves.getSecond()))
+            rightLeaf = instancerProvider().instancer(InstanceTypes.TRANSFORMED, models.get(leaves.getSecond()))
                     .createInstance();
         } else {
             lower = instancerProvider().instancer(InstanceTypes.TRANSFORMED,
