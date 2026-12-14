@@ -3,6 +3,7 @@ package net.adeptstack.registry;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockRenderer;
+import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorVisual;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorUpperBlockEntity;
 
 import static net.adeptstack.Main.REGISTRATE;
@@ -13,6 +14,9 @@ public class ModBlockEntities {
 
     public static final BlockEntityEntry<TrainSlidingDoorBlockEntity> SLIDING_DOOR =
             REGISTRATE.blockEntity("sliding_door", TrainSlidingDoorBlockEntity::new)
+                    // with Flywheel active the visual draws moving doors and the renderer is skipped,
+                    // without Flywheel (or with a backend that is off) the renderer does it
+                    .visual(() -> TrainSlidingDoorVisual::new, false)
                     .renderer(() -> TrainSlidingDoorBlockRenderer::new)
                     .onRegister(DoorBlockEntityTypes::addType)
                     .register();
