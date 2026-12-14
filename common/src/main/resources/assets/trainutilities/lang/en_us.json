@@ -220,6 +220,7 @@
   "sound.trainutilities.door_railjet_close": "ÖBB Railjet door closes",
   "sound.trainutilities.door_sbahn_open": "S-Bahn door opens",
   "sound.trainutilities.door_sbahn_close": "S-Bahn door closes",
+  "sound.trainutilities.door_sbahn_warning": "S-Bahn door beeps",
   "sound.trainutilities.door_talent_open": "Talent door opens",
   "sound.trainutilities.door_talent_close": "Talent door closes",
   "sound.trainutilities.door_caf_urbos_3_open": "Caf Urbos door opens",

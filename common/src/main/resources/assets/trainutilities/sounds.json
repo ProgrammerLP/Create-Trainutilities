@@ -251,6 +251,15 @@
       }
     ]
   },
+  "door_sbahn_warning": {
+    "subtitle": "sound.trainutilities.door_sbahn_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_sbahn_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_talent_open": {
     "subtitle": "sound.trainutilities.door_talent_open",
     "sounds": [
