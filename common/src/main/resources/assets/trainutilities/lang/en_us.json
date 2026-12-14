@@ -207,6 +207,7 @@
   "sound.trainutilities.door_pkp_ic_close": "PKP intercity door closes",
   "sound.trainutilities.door_ic_open": "DB IC door opens",
   "sound.trainutilities.door_ic_close": "DB IC door closes",
+  "sound.trainutilities.door_ic_warning": "DB IC door beeps",
   "sound.trainutilities.door_elev_open": "Elevator door opens",
   "sound.trainutilities.door_elev_close": "Elevator door closes",
   "sound.trainutilities.door_london_1973_stock_open": "London 1973 stock door opens",
