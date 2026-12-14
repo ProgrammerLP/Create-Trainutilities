@@ -287,6 +287,15 @@
       }
     ]
   },
+  "door_talent_warning": {
+    "subtitle": "sound.trainutilities.door_talent_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_talent_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_caf_urbos_3_open": {
     "subtitle": "sound.trainutilities.door_caf_urbos_3_open",
     "sounds": [

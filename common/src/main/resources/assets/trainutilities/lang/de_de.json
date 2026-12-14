@@ -222,6 +222,7 @@
   "sound.trainutilities.door_sbahn_warning": "S-Bahn Tür piept",
   "sound.trainutilities.door_talent_open": "Talent Tür öffnet",
   "sound.trainutilities.door_talent_close": "Talent Tür schließt",
+  "sound.trainutilities.door_talent_warning": "Talent Tür piept",
   "sound.trainutilities.door_caf_urbos_3_open": "Caf Urbos Tür öffnet",
   "sound.trainutilities.door_caf_urbos_3_close": "Caf Urbos Tür schließt",
   "sound.trainutilities.door_subway_open": "Tram/U-Bahn Tür öffnet",

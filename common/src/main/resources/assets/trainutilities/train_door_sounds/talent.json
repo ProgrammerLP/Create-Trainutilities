@@ -3,5 +3,6 @@
   "icon": "trainutilities:textures/item/door_talent3.png",
   "open": "trainutilities:door_talent_open",
   "close": "trainutilities:door_talent_close",
+  "warning": "trainutilities:door_talent_warning",
   "sort": 15
 }

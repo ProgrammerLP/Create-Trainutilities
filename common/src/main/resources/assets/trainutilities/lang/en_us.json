@@ -224,6 +224,7 @@
   "sound.trainutilities.door_sbahn_warning": "S-Bahn door beeps",
   "sound.trainutilities.door_talent_open": "Talent door opens",
   "sound.trainutilities.door_talent_close": "Talent door closes",
+  "sound.trainutilities.door_talent_warning": "Talent door beeps",
   "sound.trainutilities.door_caf_urbos_3_open": "Caf Urbos door opens",
   "sound.trainutilities.door_caf_urbos_3_close": "Caf Urbos door closes",
   "sound.trainutilities.door_subway_open": "subway/tram door opens",
