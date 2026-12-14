@@ -14,6 +14,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -101,6 +102,28 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
             }
             return InteractionResult.SUCCESS;
         }
+    }
+
+    /**
+     * A door that is not part of a train warns before it closes when its redstone signal goes off, if its closing
+     * sound comes with a warning: it stays open while the warning plays, its block entity closes it afterwards.
+     * Doors closed by hand close right away.
+     */
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+        if (!level.isClientSide() && state.getValue(OPEN) && state.getValue(POWERED) && !isDoorPowered(level, pos, state)) {
+            BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+            if (level.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door && door.holdForWarning())
+                return;
+        }
+        super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+    }
+
+    /** Block events start and stop the warning on the clients, see {@link TrainSlidingDoorBlockEntity}. */
+    @Override
+    public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity != null && blockEntity.triggerEvent(id, param);
     }
 
     @Override

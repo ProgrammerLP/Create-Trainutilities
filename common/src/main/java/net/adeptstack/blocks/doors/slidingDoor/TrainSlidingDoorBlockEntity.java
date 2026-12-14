@@ -1,5 +1,6 @@
 package net.adeptstack.blocks.doors.slidingDoor;
 
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlockEntity;
 import com.simibubi.create.content.equipment.clipboard.ClipboardCloneable;
 import net.adeptstack.client.doorSound.DoorSoundPlayer;
@@ -24,6 +25,14 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
     // are separate copies. The renderer and the movement behaviour only ever use these ones.
     public LerpedFloat animation;
     int bridgeTicks;
+
+    /** Block event that starts (param 1) or stops (param 0) the warning before closing on the clients. */
+    private static final int WARNING_EVENT = 1;
+
+    /** Server: remaining ticks of the warning before the door closes after its redstone signal went off. */
+    private int warningTicks;
+    /** Server: set while the door closes after its warning, so the block lets the redstone change through. */
+    private boolean closingAfterWarning;
 
     /** Null until a player changes the settings, the door type's defaults apply until then. */
     @Nullable
@@ -59,14 +68,82 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
             else if (bridgeTicks > 0 && !open && isVisible(state))
                 bridgeTicks--;
 
-            if (wasSettled && !animation.settled() && shouldPlaySound(state))
-                DoorSoundPlayer.playDoorSound(level, Vec3.atBottomCenterOf(worldPosition).add(0, 1, 0),
-                        getSettings(), TrainSlidingDoorBlock.getDefaultSettings(state), open);
+            if (wasSettled && !animation.settled()) {
+                // the warning ends as soon as the door starts closing
+                if (!open)
+                    DoorSoundPlayer.stopWarning(this);
+                if (shouldPlaySound(state))
+                    DoorSoundPlayer.playDoorSound(level, Vec3.atBottomCenterOf(worldPosition).add(0, 1, 0),
+                            getSettings(), TrainSlidingDoorBlock.getDefaultSettings(state), open);
+            }
             return;
         }
 
+        if (warningTicks > 0)
+            tickWarning(state, open);
+
         if (!open && !wasSettled && animation.settled() && !isVisible(state))
             revealBlockModel();
+    }
+
+    /**
+     * Called by the block when the redstone signal of this open door went off.
+     *
+     * @return true if the door has to stay open for its warning, false if it may close right away
+     */
+    boolean holdForWarning() {
+        if (closingAfterWarning)
+            return false;
+        if (warningTicks > 0)
+            return true;
+        int ticks = getSettings().warningTicks();
+        if (ticks <= 0)
+            return false;
+        warningTicks = ticks;
+        setChanged();
+        level.blockEvent(worldPosition, getBlockState().getBlock(), WARNING_EVENT, 1);
+        return true;
+    }
+
+    private void tickWarning(BlockState state, boolean open) {
+        // powered again: the door stays open, as if the signal had never gone off
+        if (SlidingDoorBlock.isDoorPowered(level, worldPosition, state)) {
+            warningTicks = 0;
+            setChanged();
+            level.blockEvent(worldPosition, state.getBlock(), WARNING_EVENT, 0);
+            return;
+        }
+        if (open && --warningTicks > 0)
+            return;
+        warningTicks = 0;
+        // closed by hand in the meantime: no more warning, but the held back redstone change still has to go
+        // through below, otherwise the door would not open again on the next signal
+        if (!open)
+            level.blockEvent(worldPosition, state.getBlock(), WARNING_EVENT, 0);
+
+        // let the block handle the redstone change it held back: it closes this door and its double door partner
+        closingAfterWarning = true;
+        try {
+            state.neighborChanged(level, worldPosition, state.getBlock(), worldPosition, false);
+        } finally {
+            closingAfterWarning = false;
+        }
+        setChanged();
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int param) {
+        if (id != WARNING_EVENT)
+            return super.triggerEvent(id, param);
+        if (level != null && level.isClientSide()) {
+            BlockState state = getBlockState();
+            if (param == 0)
+                DoorSoundPlayer.stopWarning(this);
+            else if (shouldPlaySound(state))
+                DoorSoundPlayer.startWarning(this, Vec3.atBottomCenterOf(worldPosition).add(0, 1, 0), getSettings(),
+                        TrainSlidingDoorBlock.getDefaultSettings(state));
+        }
+        return true;
     }
 
     /** Only one door of a double door plays the sound, like on contraptions. */
@@ -93,12 +170,16 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
         // send the client packet data of their blocks to the client
         if (settings != null)
             tag.put(DoorSettings.NBT_KEY, settings.write());
+        if (!clientPacket && warningTicks > 0)
+            tag.putInt("WarningTicks", warningTicks);
     }
 
     @Override
     protected void read(CompoundTag tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         settings = DoorSettings.read(tag, TrainSlidingDoorBlock.getDefaultSettings(getBlockState()));
+        if (!clientPacket)
+            warningTicks = tag.getInt("WarningTicks");
     }
 
     // Create's clipboard: right click a door to copy its settings, left click other doors to paste them.

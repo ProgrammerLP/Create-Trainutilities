@@ -178,8 +178,10 @@ What happens when a train wants to depart:
 - The warning lasts as long as its sound file, measured when the closing sound is picked, like the animation
   durations. `warning_duration` fixes it instead. Without either, for example because the file cannot be measured,
   it lasts 2 seconds.
-- Only trains warn. Elevators wait for their doors as well, but close them right away.
-- Doors that are not part of a train never warn.
+- Placed doors, that are not part of a train, warn when their **redstone signal** goes off: they stay open
+  while the warning plays and close afterwards. If the signal comes back during the warning, they stay open.
+  Doors closed by hand close right away.
+- Elevators do not warn. They wait for their doors as well, but close them right away.
 
 ## Sound files
 
