@@ -2,6 +2,6 @@
   "name": "gui.trainutilities.tooltip.integral_sound",
   "open": "trainutilities:door_integral_open",
   "close": "trainutilities:door_integral_close",
-  "close_duration": 100,
+  "close_duration": 80,
   "sort": 23
 }
