@@ -49,7 +49,10 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
 
     public TrainSlidingDoorVisual(VisualizationContext context, TrainSlidingDoorBlockEntity blockEntity, float partialTick) {
         super(context, blockEntity, partialTick);
-        BlockState state = blockState.setValue(DoorBlock.OPEN, false);
+        // VISIBLE=true: Flywheel only builds models for blocks whose render shape is MODEL, and a door with
+        // VISIBLE=false (always on contraptions, on placed doors while they move) says it is drawn by its block entity
+        BlockState state = blockState.setValue(DoorBlock.OPEN, false)
+                .setValue(TrainSlidingDoorBlock.VISIBLE, true);
 
         Couple<PartialModel> leaves = ((TrainSlidingDoorBlock) blockState.getBlock()).isFoldingDoor()
                 ? ModPartialModels.FOLDING_DOORS.get(BuiltInRegistries.BLOCK.getKey(blockState.getBlock())) : null;
