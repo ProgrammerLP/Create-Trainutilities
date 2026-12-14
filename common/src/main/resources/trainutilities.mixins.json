@@ -15,7 +15,8 @@
     "AbstractContraptionEntityFlushMixin",
     "BlockEntityTypeAccessor",
     "ElevatorContraptionDoorHoldMixin",
-    "ElevatorPulleyDoorHoldMixin"
+    "ElevatorPulleyDoorHoldMixin",
+    "SlidingDoorSoundMixin"
   ],
   "injectors": {
     "defaultRequire": 1
