@@ -1,0 +1,8 @@
+{
+  "name": "gui.trainutilities.tooltip.br425_sound",
+  "icon": "trainutilities:textures/item/door_sbahn_cologne.png",
+  "open": "trainutilities:door_br425_open",
+  "close": "trainutilities:door_br425_close",
+  "warning": "trainutilities:door_br425_warning",
+  "sort": 24
+}

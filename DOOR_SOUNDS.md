@@ -126,7 +126,7 @@ Subfolders are allowed: `train_door_sounds/trams/old.json` becomes `<namespace>:
 | `close_duration` | ticks | length of the `close` sound | Fixes how long closing takes. |
 | `warning` | sound event id | none | Played by trains before their doors close, see [Warning before closing](#warning-before-closing). Belongs to the `close` sound. |
 | `warning_duration` | ticks | length of the `warning` sound | Fixes how long the warning lasts. |
-| `sort` | number | `1000` | Position in the screen, lower comes first. The built-in sounds use 0 to 23. Same numbers are sorted by key. |
+| `sort` | number | `1000` | Position in the screen, lower comes first. The built-in sounds use 0 to 24. Same numbers are sorted by key. |
 
 Which list a sound appears in depends on what it defines:
 
@@ -244,6 +244,7 @@ These come with Create: Train Doors. Their files are in `assets/trainutilities/s
 | `trainutilities:class_450` | Class 450 door sound | 2.00 s | 2.01 s | – |
 | `trainutilities:1996_stock` | 1996 Stock door sound | 2.01 s | 2.05 s | – |
 | `trainutilities:integral` | Integral door sound | 4.17 s | 6.13 s (animation 5 s) | – |
+| `trainutilities:br425` | BR 425 door sound | 2.51 s | 3.52 s | 2.54 s |
 
 ## Troubleshooting
 

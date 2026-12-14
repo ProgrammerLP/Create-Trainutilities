@@ -439,5 +439,32 @@
         "stream": true
       }
     ]
+  },
+  "door_br425_open": {
+    "subtitle": "sound.trainutilities.door_br425_open",
+    "sounds": [
+      {
+        "name": "trainutilities:door_br425_open",
+        "stream": true
+      }
+    ]
+  },
+  "door_br425_close": {
+    "subtitle": "sound.trainutilities.door_br425_close",
+    "sounds": [
+      {
+        "name": "trainutilities:door_br425_close",
+        "stream": true
+      }
+    ]
+  },
+  "door_br425_warning": {
+    "subtitle": "sound.trainutilities.door_br425_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_br425_warning",
+        "stream": true
+      }
+    ]
   }
 }
