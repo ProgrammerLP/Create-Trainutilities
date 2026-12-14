@@ -17,6 +17,15 @@
       }
     ]
   },
+  "door_ice_warning": {
+    "subtitle": "sound.trainutilities.door_ice_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_ice_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_rrx_open": {
     "subtitle": "sound.trainutilities.door_rrx_open",
     "sounds": [

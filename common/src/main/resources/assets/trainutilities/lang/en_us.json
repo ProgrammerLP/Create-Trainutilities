@@ -194,6 +194,7 @@
 
   "sound.trainutilities.door_ice_open": "DB ICE door opens",
   "sound.trainutilities.door_ice_close": "DB ICE door closes",
+  "sound.trainutilities.door_ice_warning": "DB ICE door beeps",
   "sound.trainutilities.door_rrx_open": "Desiro HC door opens",
   "sound.trainutilities.door_rrx_close": "Desiro HC door closes",
   "sound.trainutilities.door_ic2_open": "IC2 door opens",

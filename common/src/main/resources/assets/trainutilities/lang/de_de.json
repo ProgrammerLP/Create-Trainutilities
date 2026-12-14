@@ -192,6 +192,7 @@
 
   "sound.trainutilities.door_ice_open": "ICE Tür öffnet",
   "sound.trainutilities.door_ice_close": "ICE Tür schließt",
+  "sound.trainutilities.door_ice_warning": "DB ICE Tür piept",
   "sound.trainutilities.door_rrx_open": "Desiro HC Tür öffnet",
   "sound.trainutilities.door_rrx_close": "Desiro HC Tür schließt",
   "sound.trainutilities.door_ic2_open": "IC2 Tür öffnet",

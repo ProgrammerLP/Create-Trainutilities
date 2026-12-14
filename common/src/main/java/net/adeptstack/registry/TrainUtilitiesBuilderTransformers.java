@@ -142,7 +142,7 @@ public class TrainUtilitiesBuilderTransformers {
      */
     public static DoorSettings GetDefaultDoorSettings(String type) {
         return switch (type) {
-            case "ice", "ice_top" -> soundDefaults("ice", 39, 60);
+            case "ice", "ice_top" -> soundDefaults("ice", 39, 60, 51);
             case "ic2" -> soundDefaults("ic2", 45, 41);
             case "rrx", "goahead_desiro" -> soundDefaults("rrx", 43, 41);
             case "flirt", "flirt_vias", "ungarian_flirt" -> soundDefaults("flirt", 44, 59, 59);
