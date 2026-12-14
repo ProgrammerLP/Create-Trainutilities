@@ -95,6 +95,15 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
     public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         // players that may not build (adventure, spectator) cannot change door settings
         if (!pPlayer.isShiftKeyDown() || !pPlayer.mayBuild()) {
+            // closing by hand: warn first, if the closing sound comes with a warning. Clicking again during the
+            // warning closes the door right away.
+            BlockPos lowerPos = pState.getValue(HALF) == DoubleBlockHalf.UPPER ? pPos.below() : pPos;
+            if (pState.getValue(OPEN) && pLevel.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door
+                    && !door.isWarning() && door.getSettings().warningTicks() > 0) {
+                if (!pLevel.isClientSide())
+                    door.holdForWarning(TrainSlidingDoorBlockEntity.WarningCause.HAND);
+                return InteractionResult.sidedSuccess(pLevel.isClientSide());
+            }
             return super.use(pState, pLevel, pPos, pPlayer, pHand, pHit);
         } else {
             if (pLevel.isClientSide) {
@@ -107,23 +116,17 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
     /**
      * A door that is not part of a train warns before it closes when its redstone signal goes off, if its closing
      * sound comes with a warning: it stays open while the warning plays, its block entity closes it afterwards.
-     * Doors closed by hand close right away.
+     * Closing by hand works the same way, see {@link #use}.
      */
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         if (!level.isClientSide() && state.getValue(OPEN) && state.getValue(POWERED) && !isDoorPowered(level, pos, state)) {
             BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
-            if (level.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door && door.holdForWarning())
+            if (level.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door
+                    && door.holdForWarning(TrainSlidingDoorBlockEntity.WarningCause.REDSTONE))
                 return;
         }
         super.neighborChanged(state, level, pos, block, fromPos, isMoving);
-    }
-
-    /** Block events start and stop the warning on the clients, see {@link TrainSlidingDoorBlockEntity}. */
-    @Override
-    public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        return blockEntity != null && blockEntity.triggerEvent(id, param);
     }
 
     @Override

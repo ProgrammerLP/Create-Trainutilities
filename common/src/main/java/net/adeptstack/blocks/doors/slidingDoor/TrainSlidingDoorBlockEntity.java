@@ -27,13 +27,23 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
     public LerpedFloat animation;
     int bridgeTicks;
 
-    /** Block event that starts (param 1) or stops (param 0) the warning before closing on the clients. */
-    private static final int WARNING_EVENT = 1;
+    /** What closes the door once its warning is over. */
+    enum WarningCause {
+        /** its redstone signal went off */
+        REDSTONE,
+        /** a player closed it by hand */
+        HAND
+    }
 
-    /** Server: remaining ticks of the warning before the door closes after its redstone signal went off. */
+    /** Server: remaining ticks of the warning before the door closes, 0 if it does not warn. */
     private int warningTicks;
-    /** Server: set while the door closes after its warning, so the block lets the redstone change through. */
+    private WarningCause warningCause = WarningCause.REDSTONE;
+    /** Server: set while the door closes after its warning, so the block lets the change through. */
     private boolean closingAfterWarning;
+    /** Client: whether the server says the door is warning, synced with the block entity data. */
+    private boolean warningSynced;
+    /** Client: whether this door plays its warning sound right now. */
+    private boolean warningPlaying;
 
     /** Null until a player changes the settings, the door type's defaults apply until then. */
     @Nullable
@@ -69,10 +79,8 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
             else if (bridgeTicks > 0 && !open && isVisible(state))
                 bridgeTicks--;
 
+            tickWarningSound(state, open);
             if (wasSettled && !animation.settled()) {
-                // the warning ends as soon as the door starts closing
-                if (!open)
-                    DoorSoundPlayer.stopWarning(this);
                 if (shouldPlaySound(state))
                     DoorSoundPlayer.playDoorSound(level, Vec3.atBottomCenterOf(worldPosition).add(0, 1, 0),
                             getSettings(), TrainSlidingDoorBlock.getDefaultSettings(state), open);
@@ -87,12 +95,18 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
             revealBlockModel();
     }
 
+    /** @return whether the door is warning before it closes, on the server and on clients */
+    public boolean isWarning() {
+        return level != null && level.isClientSide() ? warningSynced : warningTicks > 0;
+    }
+
     /**
-     * Called by the block when the redstone signal of this open door went off.
+     * Called by the block when this open door is about to close, because its redstone signal went off or a player
+     * closed it by hand. Starts the warning of its closing sound, for both doors of a double door.
      *
      * @return true if the door has to stay open for its warning, false if it may close right away
      */
-    boolean holdForWarning() {
+    boolean holdForWarning(WarningCause cause) {
         if (closingAfterWarning)
             return false;
         if (warningTicks > 0)
@@ -100,53 +114,66 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
         int ticks = getSettings().warningTicks();
         if (ticks <= 0)
             return false;
-        warningTicks = ticks;
-        setChanged();
-        level.blockEvent(worldPosition, getBlockState().getBlock(), WARNING_EVENT, 1);
+        startWarning(ticks, cause);
+        // the other door warns along: only the right one of a double door plays the sound
+        BlockState state = getBlockState();
+        if (TrainSlidingDoorBlock.isDoubleDoor(level, worldPosition, state)
+                && level.getBlockEntity(TrainSlidingDoorBlock.getDoubleDoorPartner(worldPosition, state)) instanceof TrainSlidingDoorBlockEntity partner
+                && partner.warningTicks == 0 && !partner.closingAfterWarning)
+            partner.startWarning(ticks, cause);
         return true;
+    }
+
+    private void startWarning(int ticks, WarningCause cause) {
+        warningTicks = ticks;
+        warningCause = cause;
+        sendData();
+        setChanged();
     }
 
     private void tickWarning(BlockState state, boolean open) {
         // powered again: the door stays open, as if the signal had never gone off
-        if (SlidingDoorBlock.isDoorPowered(level, worldPosition, state)) {
+        if (warningCause == WarningCause.REDSTONE && SlidingDoorBlock.isDoorPowered(level, worldPosition, state)) {
             warningTicks = 0;
+            sendData();
             setChanged();
-            level.blockEvent(worldPosition, state.getBlock(), WARNING_EVENT, 0);
             return;
         }
         if (open && --warningTicks > 0)
             return;
         warningTicks = 0;
-        // closed by hand in the meantime: no more warning, but the held back redstone change still has to go
-        // through below, otherwise the door would not open again on the next signal
-        if (!open)
-            level.blockEvent(worldPosition, state.getBlock(), WARNING_EVENT, 0);
+        sendData();
+        setChanged();
 
-        // let the block handle the redstone change it held back: it closes this door and its double door partner.
-        // Not with the door itself as the changed block: Create's SlidingDoorBlock ignores updates coming from
-        // its own block type.
         closingAfterWarning = true;
         try {
-            state.neighborChanged(level, worldPosition, Blocks.AIR, worldPosition, false);
+            if (warningCause == WarningCause.REDSTONE) {
+                // let the block handle the redstone change it held back: it closes this door and its double door
+                // partner. Also when the door was closed by hand in the meantime, otherwise it would not open
+                // again on the next signal. Not with the door itself as the changed block: Create's
+                // SlidingDoorBlock ignores updates coming from its own block type.
+                state.neighborChanged(level, worldPosition, Blocks.AIR, worldPosition, false);
+            } else if (open && state.getBlock() instanceof TrainSlidingDoorBlock door) {
+                // closes the double door partner as well
+                door.setOpen(null, level, state, worldPosition, false);
+            }
         } finally {
             closingAfterWarning = false;
         }
-        setChanged();
     }
 
-    @Override
-    public boolean triggerEvent(int id, int param) {
-        if (id != WARNING_EVENT)
-            return super.triggerEvent(id, param);
-        if (level != null && level.isClientSide()) {
-            BlockState state = getBlockState();
-            if (param == 0)
-                DoorSoundPlayer.stopWarning(this);
-            else if (shouldPlaySound(state))
+    /** Client: plays the warning while the server says the door is warning, and stops it when it is over. */
+    private void tickWarningSound(BlockState state, boolean open) {
+        boolean warn = warningSynced && open;
+        if (warn && !warningPlaying) {
+            warningPlaying = true;
+            if (shouldPlaySound(state))
                 DoorSoundPlayer.startWarning(this, Vec3.atBottomCenterOf(worldPosition).add(0, 1, 0), getSettings(),
                         TrainSlidingDoorBlock.getDefaultSettings(state));
+        } else if (!warn && warningPlaying) {
+            warningPlaying = false;
+            DoorSoundPlayer.stopWarning(this);
         }
-        return true;
     }
 
     /** Only one door of a double door plays the sound, like on contraptions. */
@@ -173,16 +200,25 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
         // send the client packet data of their blocks to the client
         if (settings != null)
             tag.put(DoorSettings.NBT_KEY, settings.write());
-        if (!clientPacket && warningTicks > 0)
+        if (clientPacket) {
+            if (warningTicks > 0)
+                tag.putBoolean("Warning", true);
+        } else if (warningTicks > 0) {
             tag.putInt("WarningTicks", warningTicks);
+            tag.putString("WarningCause", warningCause.name());
+        }
     }
 
     @Override
     protected void read(CompoundTag tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         settings = DoorSettings.read(tag, TrainSlidingDoorBlock.getDefaultSettings(getBlockState()));
-        if (!clientPacket)
+        if (clientPacket) {
+            warningSynced = tag.getBoolean("Warning");
+        } else {
             warningTicks = tag.getInt("WarningTicks");
+            warningCause = "HAND".equals(tag.getString("WarningCause")) ? WarningCause.HAND : WarningCause.REDSTONE;
+        }
     }
 
     // Create's clipboard: right click a door to copy its settings, left click other doors to paste them.
