@@ -126,7 +126,7 @@ Subfolders are allowed: `train_door_sounds/trams/old.json` becomes `<namespace>:
 | `close_duration` | ticks | length of the `close` sound | Fixes how long closing takes. |
 | `warning` | sound event id | none | Played by trains before their doors close, see [Warning before closing](#warning-before-closing). Belongs to the `close` sound. |
 | `warning_duration` | ticks | length of the `warning` sound | Fixes how long the warning lasts. |
-| `sort` | number | `1000` | Position in the screen, lower comes first. The built-in sounds use 0 to 22. Same numbers are sorted by key. |
+| `sort` | number | `1000` | Position in the screen, lower comes first. The built-in sounds use 0 to 23. Same numbers are sorted by key. |
 
 Which list a sound appears in depends on what it defines:
 
@@ -189,7 +189,7 @@ What happens when a train wants to depart:
 - **Start right away.** The sound starts at the same moment as the animation, silence at the start makes it lag.
 - **Keep the tail short.** The animation lasts as long as the whole file, a long silent or echoing end makes the
   door slow. Cut it, or fix the duration with `open_duration` / `close_duration`.
-- **Typical length**: the built-in sounds are 1.5 to 3 seconds long. Warnings of about 2 seconds work well, the
+- **Typical length**: the built-in sounds are 1.5 to 3 seconds long, a few up to 6. Warnings of about 2 seconds work well, the
   train waits that long before the doors start to close.
 
 ## Adding versus replacing
@@ -243,6 +243,7 @@ These come with Create: Train Doors. Their files are in `assets/trainutilities/s
 | `trainutilities:class_390` | Class 390 door sound | 2.49 s | 2.00 s | – |
 | `trainutilities:class_450` | Class 450 door sound | 2.00 s | 2.01 s | – |
 | `trainutilities:1996_stock` | 1996 Stock door sound | 2.01 s | 2.05 s | – |
+| `trainutilities:integral` | Integral door sound | 4.17 s | 6.13 s (animation 5 s) | – |
 
 ## Troubleshooting
 

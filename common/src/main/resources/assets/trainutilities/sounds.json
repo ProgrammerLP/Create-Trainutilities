@@ -403,5 +403,23 @@
         "stream": true
       }
     ]
+  },
+  "door_integral_open": {
+    "subtitle": "sound.trainutilities.door_integral_open",
+    "sounds": [
+      {
+        "name": "trainutilities:door_integral_open",
+        "stream": true
+      }
+    ]
+  },
+  "door_integral_close": {
+    "subtitle": "sound.trainutilities.door_integral_close",
+    "sounds": [
+      {
+        "name": "trainutilities:door_integral_close",
+        "stream": true
+      }
+    ]
   }
 }
