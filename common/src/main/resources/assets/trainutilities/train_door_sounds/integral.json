@@ -1,5 +1,6 @@
 {
   "name": "gui.trainutilities.tooltip.integral_sound",
+  "icon": "trainutilities:textures/item/door_integral.png",
   "open": "trainutilities:door_integral_open",
   "close": "trainutilities:door_integral_close",
   "close_duration": 60,

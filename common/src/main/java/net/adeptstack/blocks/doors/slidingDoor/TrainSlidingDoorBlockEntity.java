@@ -13,6 +13,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.phys.AABB;
@@ -121,10 +122,12 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
         if (!open)
             level.blockEvent(worldPosition, state.getBlock(), WARNING_EVENT, 0);
 
-        // let the block handle the redstone change it held back: it closes this door and its double door partner
+        // let the block handle the redstone change it held back: it closes this door and its double door partner.
+        // Not with the door itself as the changed block: Create's SlidingDoorBlock ignores updates coming from
+        // its own block type.
         closingAfterWarning = true;
         try {
-            state.neighborChanged(level, worldPosition, state.getBlock(), worldPosition, false);
+            state.neighborChanged(level, worldPosition, Blocks.AIR, worldPosition, false);
         } finally {
             closingAfterWarning = false;
         }
