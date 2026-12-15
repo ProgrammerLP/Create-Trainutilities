@@ -25,6 +25,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -179,6 +181,27 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
             return;
 
         toggleDoor(context.localPos, context.contraption, info);
+        mirrorPlatformDoor(context, shouldOpen);
+    }
+
+    /**
+     * Platform screen doors: a door placed in the world right in front of this door opens and closes with it, like
+     * Create does for its own sliding doors. Only doors facing along the same axis, so doors beside the track
+     * that just happen to be there are left alone.
+     */
+    private void mirrorPlatformDoor(MovementContext context, boolean open) {
+        if (context.position == null)
+            return;
+        Direction facing = getDoorFacing(context);
+        BlockPos pos = BlockPos.containing(context.position).relative(facing);
+        BlockState state = context.world.getBlockState(pos);
+        if (!(state.getBlock() instanceof DoorBlock door) || !state.hasProperty(DoorBlock.OPEN)
+                || !state.hasProperty(DoorBlock.FACING) || state.getValue(DoorBlock.FACING).getAxis() != facing.getAxis())
+            return;
+        door.setOpen(null, context.world, state, pos, open);
+        // train doors in the world play their own sounds
+        if (open && !(door instanceof TrainSlidingDoorBlock))
+            context.world.playSound(null, BlockPos.containing(context.position), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, .125f, 1);
     }
 
     /**
