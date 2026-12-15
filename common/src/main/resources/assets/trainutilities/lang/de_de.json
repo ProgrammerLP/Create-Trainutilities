@@ -213,6 +213,7 @@
   "sound.trainutilities.door_london_1973_stock_close": "London 1973 stock Tür schließt",
   "sound.trainutilities.door_london_s7_stock_open": "London s7 stock Tür öffnet",
   "sound.trainutilities.door_london_s7_stock_close": "London s7 stock Tür schließt",
+  "sound.trainutilities.door_london_s7_stock_warning": "London S7 Stock Tür piept",
   "sound.trainutilities.door_london_overground_open": "London Hochbahn Tür öffnet",
   "sound.trainutilities.door_london_overground_close": "London Hochbahn Tür schließt",
   "sound.trainutilities.door_railjet_open": "ÖBB Railjet Tür öffnet",

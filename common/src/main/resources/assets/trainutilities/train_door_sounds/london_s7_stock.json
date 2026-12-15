@@ -3,5 +3,6 @@
   "icon": "trainutilities:textures/item/door_london_s7_stock.png",
   "open": "trainutilities:door_london_s7_stock_open",
   "close": "trainutilities:door_london_s7_stock_close",
+  "warning": "trainutilities:door_london_s7_stock_warning",
   "sort": 11
 }
