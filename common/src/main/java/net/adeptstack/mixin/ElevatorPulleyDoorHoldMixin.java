@@ -48,8 +48,10 @@ public abstract class ElevatorPulleyDoorHoldMixin {
         AbstractContraptionEntity entity = self.movedContraption;
         if (entity == null || !(entity.getContraption() instanceof ElevatorContraption contraption))
             return;
-        // not called to another floor
-        if (getTargetOffset() == (int) self.offset)
+        // not called to another floor. Within half a block of the target, like Create's own "arrived": while the
+        // elevator covers that last bit it is arrived already, and cutting the offset off made it look like a call
+        // to the floor below, so the doors opened, closed and opened again.
+        if (Math.abs(getTargetOffset() - self.offset) < 0.5f)
             return;
 
         long now = level.getGameTime();
