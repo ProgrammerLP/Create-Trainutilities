@@ -18,6 +18,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.sounds.SoundEvents;
@@ -157,8 +158,11 @@ public final class TrainDoorBuilder {
                 .tag(ItemTags.DOORS)
                 .tag(ModTags.AllItemTags.DOORS.tag)
                 .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag);
-        if (tab != null)
-            item = item.tab(tab);
+        if (tab != null) {
+            // in the search tab through this tab already, Registrate's default would add it a second time and
+            // NeoForge crashes on that
+            item = item.removeTab(CreativeModeTabs.SEARCH).tab(tab);
+        }
 
         return customization.apply(item.build()).register();
     }

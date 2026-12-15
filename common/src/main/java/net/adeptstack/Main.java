@@ -56,5 +56,8 @@ public final class Main {
         REGISTRATE.setTooltipModifierFactory(item -> {
             return new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE).andThen(TooltipModifier.mapNull(create(item)));
         });
+        // Registrate puts every item into the search tab by default. Items of our own tab are in the search tab
+        // already, NeoForge refuses the second entry and the game crashes when the inventory is opened.
+        REGISTRATE.defaultCreativeTab(ModTabs.DOORS_TAB.getKey());
     }
 }
