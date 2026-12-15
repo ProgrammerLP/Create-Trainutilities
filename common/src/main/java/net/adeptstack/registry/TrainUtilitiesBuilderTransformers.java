@@ -15,6 +15,7 @@ import net.adeptstack.utils.DoorSettings;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
 import net.adeptstack.blocks.LineBlock;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.*;
@@ -109,8 +110,18 @@ public class TrainUtilitiesBuilderTransformers {
                 .build();
     }
 
+    /**
+     * For the plain doors (CIS): metal block sounds (placing, breaking, stepping), but opened by hand and with the
+     * opening and closing sounds of the spruce door they had before. DoorBlock takes its block sound from the set type.
+     */
+    private static final BlockSetType METAL_HAND_DOOR = new BlockSetType("trainutilities:metal_hand_door", true,
+            SoundType.METAL, SoundEvents.WOODEN_DOOR_CLOSE, SoundEvents.WOODEN_DOOR_OPEN,
+            SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundEvents.WOODEN_TRAPDOOR_OPEN,
+            SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_ON,
+            SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundEvents.WOODEN_BUTTON_CLICK_ON);
+
     public static BlockEntry<DoorBlock> DefaultMinecraftDoor(String type, MapColor colour) {
-        return REGISTRATE.block("door_" + type, p -> new DoorBlock(p, BlockSetType.SPRUCE))
+        return REGISTRATE.block("door_" + type, p -> new DoorBlock(p, METAL_HAND_DOOR))
                 .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
                 .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
                 .transform(TrainUtilitiesBuilderTransformers.defaultDoor(type))
