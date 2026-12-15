@@ -2,7 +2,7 @@
 
 # Create: Train Doors
 
-Adds sliding doors from real trains, each with its own opening and closing sound and a warning beep before it closes. Trains and elevators wait until their doors are shut. Also adds blocks for train liveries.
+Adds train sliding doors with realistic opening, closing and warning sounds, and building blocks for trains.
 
 Formerly known as **Create: TrainUtilities**. Worlds keep working: the mod id is still `trainutilities`.
 
