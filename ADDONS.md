@@ -147,6 +147,7 @@ the block and its item, e.g. `door_my_train` becomes `myaddon:door_my_train`. Ev
 | `defaultSettings(DoorSettings settings)` | as above | Like `defaultSound`, with different sounds for opening and closing. |
 | `tintedGlass()` | off | For semi transparent glass, see [Tinted glass](#tinted-glass). |
 | `folding()` | off | A folding door instead of a sliding one, see [Folding doors](#folding-doors). |
+| `sound(SoundType soundType)` | `SoundType.METAL` | Sound of placing, breaking and stepping on the door, e.g. `SoundType.WOOD` for a wooden door. The opening and closing sounds are door sounds, see [DOOR_SOUNDS.md](DOOR_SOUNDS.md). |
 | `color(MapColor color)` | `MapColor.METAL` | Color of the block on maps. |
 | `tab(ResourceKey<CreativeModeTab> tab)` | no tab | Creative tab of the door item. Without one the item is in no tab. |
 | `transform(NonNullUnaryOperator<BlockBuilder<TrainSlidingDoorBlock, CreateRegistrate>> change)` | none | Any further change to the Registrate builder, applied right before it registers, e.g. `.lang(...)` or blockstate datagen. Can be called several times, the changes add up. |
@@ -159,7 +160,7 @@ change a default in a later version of your addon, doors that were never configu
 You do not need to do any of this yourself:
 
 - **Block**: a `TrainSlidingDoorBlock`. Its properties are based on the oak door (villagers handle it like a door),
-  with metal sound, hardness 3, blast resistance 6, and no occlusion.
+  with metal block sounds (or the ones set with `sound(...)`), hardness 3, blast resistance 6, and no occlusion.
 - **Render layer**: cutout, or translucent with `tintedGlass()`.
 - **Block entities**: the lower half gets the door's block entity (animation, settings), the upper half a small
   one that forwards clipboard actions to the lower half. Both are shared with Create: Train Doors.

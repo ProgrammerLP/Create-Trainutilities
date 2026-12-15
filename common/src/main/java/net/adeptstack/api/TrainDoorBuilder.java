@@ -20,13 +20,14 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Nullable;
 
 import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.interactionBehaviour;
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
-import static com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock.GLASS_SET_TYPE;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 
 /**
@@ -40,6 +41,7 @@ public final class TrainDoorBuilder {
     private boolean folding;
     private boolean tintedGlass;
     private MapColor color = MapColor.METAL;
+    private SoundType soundType = SoundType.METAL;
     @Nullable
     private ResourceKey<CreativeModeTab> tab;
     private NonNullUnaryOperator<BlockBuilder<TrainSlidingDoorBlock, CreateRegistrate>> customization = builder -> builder;
@@ -86,6 +88,15 @@ public final class TrainDoorBuilder {
         return this;
     }
 
+    /**
+     * Sound of placing, breaking and walking on the door, {@link SoundType#METAL} by default, e.g.
+     * {@link SoundType#WOOD} for a wooden door. Not the opening and closing sound, those are door sounds.
+     */
+    public TrainDoorBuilder sound(SoundType soundType) {
+        this.soundType = soundType;
+        return this;
+    }
+
     /** Color on maps, {@link MapColor#METAL} by default. */
     public TrainDoorBuilder color(MapColor color) {
         this.color = color;
@@ -105,17 +116,30 @@ public final class TrainDoorBuilder {
         return this;
     }
 
+    /**
+     * Train doors play their own opening and closing sounds, the door sounds of the set type are never heard.
+     * Only its block sound matters: placing, breaking, stepping.
+     */
+    private static BlockSetType blockSetType(SoundType soundType) {
+        return new BlockSetType("trainutilities:train_door", true, soundType, SoundEvents.IRON_DOOR_CLOSE,
+                SoundEvents.IRON_DOOR_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundEvents.IRON_TRAPDOOR_OPEN,
+                SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF, SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON,
+                SoundEvents.STONE_BUTTON_CLICK_OFF, SoundEvents.STONE_BUTTON_CLICK_ON);
+    }
+
     public BlockEntry<TrainSlidingDoorBlock> register() {
         DoorSettings settings = defaultSettings;
         boolean fold = folding;
         boolean tinted = tintedGlass;
         MapColor mapColor = color;
+        // DoorBlock takes the block sound from its BlockSetType, not from the block properties
+        BlockSetType setType = blockSetType(soundType);
 
         BlockBuilder<TrainSlidingDoorBlock, CreateRegistrate> block = registrate
-                .block(name, properties -> new TrainSlidingDoorBlock(properties, GLASS_SET_TYPE.get(), fold, tinted, settings))
+                .block(name, properties -> new TrainSlidingDoorBlock(properties, setType, fold, tinted, settings))
                 // based on the oak door for villager AI
                 .initialProperties(() -> Blocks.OAK_DOOR)
-                .properties(properties -> properties.sound(SoundType.METAL).mapColor(mapColor))
+                .properties(properties -> properties.mapColor(mapColor))
                 .properties(properties -> properties.strength(3.0F, 6.0F))
                 .properties(BlockBehaviour.Properties::noOcclusion)
                 // semi transparent glass needs the translucent layer, cutout drops every pixel below 50 % alpha

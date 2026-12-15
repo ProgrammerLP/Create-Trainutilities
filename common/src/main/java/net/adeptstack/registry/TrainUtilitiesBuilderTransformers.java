@@ -132,6 +132,8 @@ public class TrainUtilitiesBuilderTransformers {
                 .defaultSettings(GetDefaultDoorSettings(type))
                 .color(colour)
                 .tab(ModTabs.DOORS_TAB.getKey());
+        if (type.equals("stripped_spruce"))
+            builder.sound(SoundType.WOOD);
         return folds ? builder.folding() : builder;
     }
 
