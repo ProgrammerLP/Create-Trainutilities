@@ -27,7 +27,6 @@ public final class Main {
         ModTabs.CREATIVE_MODE_TABS.register();
         ModBlocks.register();
         ModItems.register();
-        ModSounds.SOUND_EVENTS.register();
         ModNetwork.init();
         if (Platform.getEnv().equals(EnvType.CLIENT)) {
             ModPartialModels.init();
