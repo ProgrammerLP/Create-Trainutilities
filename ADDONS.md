@@ -39,7 +39,7 @@ file with Loom:
 
 ```groovy
 dependencies {
-    modImplementation files("libs/create-train-doors-forge-4.0.0-C6.jar")
+    modImplementation files("libs/create-train-doors-forge-4.0.0-beta.1-C6.jar")
 }
 ```
 
