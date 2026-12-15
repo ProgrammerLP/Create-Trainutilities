@@ -287,6 +287,15 @@
       }
     ]
   },
+  "door_railjet_warning": {
+    "subtitle": "sound.trainutilities.door_railjet_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_railjet_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_sbahn_open": {
     "subtitle": "sound.trainutilities.door_sbahn_open",
     "sounds": [

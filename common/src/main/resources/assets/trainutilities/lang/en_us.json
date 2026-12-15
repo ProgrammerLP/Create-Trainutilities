@@ -224,6 +224,7 @@
   "sound.trainutilities.door_london_overground_warning": "London Overground door beeps",
   "sound.trainutilities.door_railjet_open": "ÖBB Railjet door opens",
   "sound.trainutilities.door_railjet_close": "ÖBB Railjet door closes",
+  "sound.trainutilities.door_railjet_warning": "ÖBB Railjet door beeps",
   "sound.trainutilities.door_sbahn_open": "S-Bahn door opens",
   "sound.trainutilities.door_sbahn_close": "S-Bahn door closes",
   "sound.trainutilities.door_sbahn_warning": "S-Bahn door beeps",

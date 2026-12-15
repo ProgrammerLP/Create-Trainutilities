@@ -166,7 +166,7 @@ public class TrainUtilitiesBuilderTransformers {
             case "london_1973_stock" -> soundDefaults("london_1973_stock", 62, 56, 45);
             case "london_s7_stock" -> soundDefaults("london_s7_stock", 40, 48, 37);
             case "london_overground", "london_el" -> soundDefaults("london_overground", 43, 46, 47);
-            case "railjet" -> soundDefaults("railjet", 41, 46);
+            case "railjet" -> soundDefaults("railjet", 41, 46, 78);
             case "sbahn_cologne", "sbahn_vrr" -> soundDefaults("sbahn", 52, 41, 58);
             case "talent1", "talent2", "talent3" -> soundDefaults("talent", 49, 47, 55);
             case "caf_urbos_3" -> soundDefaults("caf_urbos_3", 80, 80, 66);
