@@ -243,7 +243,7 @@ These come with Create: Train Doors. Their files are in `assets/trainutilities/s
 | `trainutilities:subway` | subway door sound | 1.62 s | 1.64 s | – |
 | `trainutilities:ice_modern` | modern DB ICE door sound | 2.35 s | 2.01 s | – |
 | `trainutilities:class_350` | Class 350 door sound | 2.04 s | 2.04 s | – |
-| `trainutilities:class_390` | Class 390 door sound | 2.49 s | 2.00 s | – |
+| `trainutilities:class_390` | Class 390 door sound | 2.49 s | 5.54 s (animation fixed to 5 s) | 3.38 s |
 | `trainutilities:class_450` | Class 450 door sound | 2.00 s | 2.01 s | – |
 | `trainutilities:1996_stock` | 1996 Stock door sound | 2.01 s | 2.05 s | – |
 | `trainutilities:integral` | Integral door sound | 4.17 s | 6.13 s (animation fixed to 3 s) | – |
