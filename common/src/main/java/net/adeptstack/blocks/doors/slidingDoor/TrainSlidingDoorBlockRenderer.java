@@ -12,6 +12,7 @@ import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.adeptstack.client.TintedDoorBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -54,11 +55,12 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
         // - Fabulous: not RenderType.translucent(), that one draws into the translucent target, which Minecraft
         //   clears right after block entities are drawn, so the door would be invisible. translucentMovingBlock
         //   (vanilla's moving glass on pistons) works there.
-        // - Fast and Fancy: not translucentMovingBlock, its buffer is drawn before the translucent blocks of the
-        //   world and the glass hid water and ice behind it. translucent() is drawn after them.
-        RenderType renderType = !((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass() ? RenderType.cutoutMipped()
-                : Minecraft.useShaderTransparency() ? RenderType.translucentMovingBlock() : RenderType.translucent();
-        VertexConsumer vb = buffer.getBuffer(renderType);
+        // - Fast and Fancy: drawn after the translucent blocks of the world, see TintedDoorBuffer. Drawn with the
+        //   block entities the glass hid water, ice and other translucent things behind it.
+        boolean tinted = ((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass();
+        VertexConsumer vb = !tinted ? buffer.getBuffer(RenderType.cutoutMipped())
+                : Minecraft.useShaderTransparency() ? buffer.getBuffer(RenderType.translucentMovingBlock())
+                : TintedDoorBuffer.getBuffer();
         // plain numbers instead of Vec3s, this runs every frame for every door on a visible train
         float slide = value * value * 13 / 16f;
         float push = value2 / 32f;
