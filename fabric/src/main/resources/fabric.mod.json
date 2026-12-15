@@ -8,8 +8,9 @@
     "AdeptStack"
   ],
   "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "homepage": "https://github.com/ProgrammerLP/Create-Trainutilities",
+    "sources": "https://github.com/ProgrammerLP/Create-Trainutilities",
+    "issues": "https://github.com/ProgrammerLP/Create-Trainutilities/issues"
   },
   "license": "AGPL-3",
   "icon": "mod_icon.png",

@@ -1,12 +1,13 @@
 modLoader = "javafml"
 loaderVersion = "[47,)"
-issueTrackerURL = "https://github.com/ProgrammerLP/TrainUtilitiesMod/issues"
+issueTrackerURL = "https://github.com/ProgrammerLP/Create-Trainutilities/issues"
 license = "AGPL-3"
 
 [[mods]]
 modId = "trainutilities"
 version = "${version}"
 displayName = "Create: Train Doors"
+displayURL = "https://github.com/ProgrammerLP/Create-Trainutilities"
 authors = "AdeptStack"
 description = '''
 Adds train sliding doors with realistic opening and closing sounds, and building blocks for trains and stations.
