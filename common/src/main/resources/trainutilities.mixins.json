@@ -9,7 +9,6 @@
   ],
   "mixins": [
     "ContraptionControlsMovingInteractionMixin",
-    "ContraptionAccessorMixin",
     "TrainDoorHoldMixin",
     "NavigationDoorHoldMixin",
     "ContraptionDeferredUpdatesMixin",
