@@ -241,7 +241,7 @@ These come with Create: Train Doors. Their files are in `assets/trainutilities/s
 | `trainutilities:talent` | Talent door sound | 2.46 s | 2.37 s | 2.75 s |
 | `trainutilities:caf_urbos_3` | CAF Urbos door sound | 4.00 s | 4.00 s | 3.32 s |
 | `trainutilities:subway` | subway door sound | 1.62 s | 1.64 s | – |
-| `trainutilities:ice_modern` | modern DB ICE door sound | 2.35 s | 2.01 s | – |
+| `trainutilities:ice_modern` | modern DB ICE door sound | 2.35 s | 4.04 s | 2.90 s |
 | `trainutilities:class_350` | Class 350 door sound | 2.04 s | 2.04 s | – |
 | `trainutilities:class_390` | Class 390 door sound | 2.49 s | 5.54 s (animation fixed to 5 s) | 3.38 s |
 | `trainutilities:class_450` | Class 450 door sound | 2.00 s | 1.60 s | 3.00 s |

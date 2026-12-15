@@ -232,6 +232,7 @@
   "sound.trainutilities.door_subway_close": "Tram/U-Bahn Tür schließt",
   "sound.trainutilities.door_ice_modern_open": "Moderne DB ICE Tür öffnet",
   "sound.trainutilities.door_ice_modern_close": "Moderne DB ICE Tür schließt",
+  "sound.trainutilities.door_ice_modern_warning": "Moderne DB ICE Tür piept",
   "sound.trainutilities.door_class_350_open": "Class 350 Tür öffnet",
   "sound.trainutilities.door_class_350_close": "Class 350 Tür schließt",
   "sound.trainutilities.door_class_390_open": "Class 390 Tür öfnnet",

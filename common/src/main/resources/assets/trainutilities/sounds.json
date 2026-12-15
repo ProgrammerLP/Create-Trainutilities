@@ -377,6 +377,15 @@
       }
     ]
   },
+  "door_ice_modern_warning": {
+    "subtitle": "sound.trainutilities.door_ice_modern_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_ice_modern_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_1996_stock_open": {
     "subtitle": "sound.trainutilities.door_1996_stock_open",
     "sounds": [

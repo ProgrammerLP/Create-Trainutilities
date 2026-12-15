@@ -160,7 +160,7 @@ public class TrainUtilitiesBuilderTransformers {
             case "talent1", "talent2", "talent3" -> soundDefaults("talent", 49, 47, 55);
             case "caf_urbos_3" -> soundDefaults("caf_urbos_3", 80, 80, 66);
             case "warsaw_tram" -> soundDefaults("subway", 32, 33);
-            case "ice_modern", "ice_modern_top" -> soundDefaults("ice_modern", 47, 40);
+            case "ice_modern", "ice_modern_top" -> soundDefaults("ice_modern", 47, 81, 58);
             case "class_350" -> soundDefaults("class_350", 41, 41);
             case "class_390" -> soundDefaults("class_390", 50, 100, 68);
             case "class_450" -> soundDefaults("class_450", 40, 32, 60);

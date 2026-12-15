@@ -234,6 +234,7 @@
   "sound.trainutilities.door_subway_close": "subway/tram subway door closes",
   "sound.trainutilities.door_ice_modern_open": "modern DB ICE door opens",
   "sound.trainutilities.door_ice_modern_close": "modern DB ICE door closes",
+  "sound.trainutilities.door_ice_modern_warning": "Modern DB ICE door beeps",
   "sound.trainutilities.door_class_350_open": "Class 350 door opens",
   "sound.trainutilities.door_class_350_close": "Class 350 door closes",
   "sound.trainutilities.door_class_390_open": "Class 390 door opens",

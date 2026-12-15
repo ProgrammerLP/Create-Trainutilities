@@ -3,5 +3,6 @@
   "icon": "trainutilities:textures/item/door_ice_modern.png",
   "open": "trainutilities:door_ice_modern_open",
   "close": "trainutilities:door_ice_modern_close",
+  "warning": "trainutilities:door_ice_modern_warning",
   "sort": 18
 }
