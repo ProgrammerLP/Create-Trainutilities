@@ -174,7 +174,7 @@ public class TrainUtilitiesBuilderTransformers {
             case "ice_modern", "ice_modern_top" -> soundDefaults("ice_modern", 47, 81, 58);
             case "class_350" -> soundDefaults("class_350", 41, 36, 61);
             case "class_390" -> soundDefaults("class_390", 50, 100, 68);
-            case "class_450" -> soundDefaults("class_450", 40, 24, 60);
+            case "class_450" -> soundDefaults("class_450", 40, 20, 60);
             case "1996_stock" -> soundDefaults("1996_stock", 43, 43, 33);
             default -> soundDefaults("standard", 7, 7);
         };

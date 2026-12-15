@@ -4,6 +4,6 @@
   "open": "trainutilities:door_class_450_open",
   "close": "trainutilities:door_class_450_close",
   "warning": "trainutilities:door_class_450_warning",
-  "close_duration": 24,
+  "close_duration": 20,
   "sort": 21
 }
