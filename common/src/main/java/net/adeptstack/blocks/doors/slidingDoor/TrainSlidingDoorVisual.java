@@ -1,6 +1,8 @@
 package net.adeptstack.blocks.doors.slidingDoor;
 
 import dev.engine_room.flywheel.api.instance.Instance;
+import dev.engine_room.flywheel.api.material.Material;
+import dev.engine_room.flywheel.api.material.Transparency;
 import dev.engine_room.flywheel.api.visual.DynamicVisual;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.lib.instance.InstanceTypes;
@@ -8,7 +10,11 @@ import dev.engine_room.flywheel.lib.instance.TransformedInstance;
 import dev.engine_room.flywheel.api.model.Model;
 import dev.engine_room.flywheel.lib.model.ModelUtil;
 import dev.engine_room.flywheel.lib.model.Models;
+import dev.engine_room.flywheel.lib.material.Materials;
+import dev.engine_room.flywheel.lib.material.SimpleMaterial;
 import dev.engine_room.flywheel.lib.model.baked.BakedModelBuilder;
+import dev.engine_room.flywheel.lib.model.baked.BlockModelBuilder;
+import dev.engine_room.flywheel.lib.model.baked.SinglePosVirtualBlockGetter;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual;
 import dev.engine_room.flywheel.lib.util.RendererReloadCache;
@@ -16,6 +22,7 @@ import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
 import net.adeptstack.registry.ModPartialModels;
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.math.AngleHelper;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,6 +33,7 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -37,9 +45,26 @@ import java.util.function.Consumer;
  */
 public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidingDoorBlockEntity> implements SimpleDynamicVisual {
 
+    // Flywheel draws translucent blocks with order independent transparency: overlapping faces are blended instead
+    // of sorted. The many thin faces of the inner frame of tinted doors (Railjet, modern ICE) came out black and
+    // striped with it. Plain alpha blending draws them like the block model does.
+    private static final Material PLAIN_TRANSLUCENT = SimpleMaterial.builderOf(Materials.TRANSLUCENT_BLOCK)
+            .transparency(Transparency.TRANSLUCENT)
+            .build();
+    private static final Material PLAIN_TRANSLUCENT_UNSHADED = SimpleMaterial.builderOf(Materials.TRANSLUCENT_UNSHADED_BLOCK)
+            .transparency(Transparency.TRANSLUCENT)
+            .build();
+
+    // Tinted doors: like Models.block(state), with the plain translucent material.
+    // Flywheel clears these caches when resources are reloaded.
+    private static final RendererReloadCache<BlockState, Model> TINTED_BLOCKS = new RendererReloadCache<>(state ->
+            BlockModelBuilder.create(SinglePosVirtualBlockGetter.createFullDark().blockState(state), List.of(BlockPos.ZERO))
+                    .materialFunc(TrainSlidingDoorVisual::tintedMaterial)
+                    .build());
+
     // Leaves of folding doors are partial models, which have no block state Flywheel could take the render type
     // from, so it would draw them solid: see-through pixels of windows came out white. They get the render type
-    // the renderer uses instead. Flywheel clears these caches when resources are reloaded.
+    // the renderer uses instead.
     private static final RendererReloadCache<PartialModel, Model> CUTOUT_LEAVES =
             new RendererReloadCache<>(partial -> leafModel(partial, RenderType.cutoutMipped()));
     private static final RendererReloadCache<PartialModel, Model> TRANSLUCENT_LEAVES =
@@ -47,8 +72,14 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
 
     private static Model leafModel(PartialModel partial, RenderType renderType) {
         return BakedModelBuilder.create(partial.get())
-                .materialFunc((ignored, shaded) -> ModelUtil.getMaterial(renderType, shaded))
+                .materialFunc((ignored, shaded) -> tintedMaterial(renderType, shaded))
                 .build();
+    }
+
+    private static Material tintedMaterial(RenderType renderType, boolean shaded) {
+        if (renderType == RenderType.translucent())
+            return shaded ? PLAIN_TRANSLUCENT : PLAIN_TRANSLUCENT_UNSHADED;
+        return ModelUtil.getMaterial(renderType, shaded);
     }
 
     /** Sliding doors: the closed block models of the lower and the upper half. Null for folding doors. */
@@ -85,10 +116,13 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
             rightLeaf = instancerProvider().instancer(InstanceTypes.TRANSFORMED, models.get(leaves.getSecond()))
                     .createInstance();
         } else {
+            boolean tinted = ((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass();
+            BlockState lowerState = state.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
+            BlockState upperState = state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER);
             lower = instancerProvider().instancer(InstanceTypes.TRANSFORMED,
-                    Models.block(state.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER))).createInstance();
+                    tinted ? TINTED_BLOCKS.get(lowerState) : Models.block(lowerState)).createInstance();
             upper = instancerProvider().instancer(InstanceTypes.TRANSFORMED,
-                    Models.block(state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER))).createInstance();
+                    tinted ? TINTED_BLOCKS.get(upperState) : Models.block(upperState)).createInstance();
             leftLeaf = null;
             rightLeaf = null;
         }
