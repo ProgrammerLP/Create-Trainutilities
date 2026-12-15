@@ -237,6 +237,7 @@
   "sound.trainutilities.door_ice_modern_warning": "Modern DB ICE door beeps",
   "sound.trainutilities.door_class_350_open": "Class 350 door opens",
   "sound.trainutilities.door_class_350_close": "Class 350 door closes",
+  "sound.trainutilities.door_class_350_warning": "Class 350 door beeps",
   "sound.trainutilities.door_class_390_open": "Class 390 door opens",
   "sound.trainutilities.door_class_390_close": "Class 390 door closes",
   "sound.trainutilities.door_class_390_warning": "Class 390 door beeps",
