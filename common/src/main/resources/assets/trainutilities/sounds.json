@@ -323,6 +323,15 @@
       }
     ]
   },
+  "door_caf_urbos_3_warning": {
+    "subtitle": "sound.trainutilities.door_caf_urbos_3_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_caf_urbos_3_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_subway_open": {
     "subtitle": "sound.trainutilities.door_subway_open",
     "sounds": [

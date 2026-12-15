@@ -228,6 +228,7 @@
   "sound.trainutilities.door_talent_warning": "Talent door beeps",
   "sound.trainutilities.door_caf_urbos_3_open": "Caf Urbos door opens",
   "sound.trainutilities.door_caf_urbos_3_close": "Caf Urbos door closes",
+  "sound.trainutilities.door_caf_urbos_3_warning": "CAF Urbos door beeps",
   "sound.trainutilities.door_subway_open": "subway/tram door opens",
   "sound.trainutilities.door_subway_close": "subway/tram subway door closes",
   "sound.trainutilities.door_ice_modern_open": "modern DB ICE door opens",

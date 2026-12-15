@@ -3,5 +3,6 @@
   "icon": "trainutilities:textures/item/door_warsaw_tram.png",
   "open": "trainutilities:door_caf_urbos_3_open",
   "close": "trainutilities:door_caf_urbos_3_close",
+  "warning": "trainutilities:door_caf_urbos_3_warning",
   "sort": 16
 }

@@ -158,7 +158,7 @@ public class TrainUtilitiesBuilderTransformers {
             case "railjet" -> soundDefaults("railjet", 41, 46);
             case "sbahn_cologne", "sbahn_vrr" -> soundDefaults("sbahn", 52, 41, 58);
             case "talent1", "talent2", "talent3" -> soundDefaults("talent", 49, 47, 55);
-            case "caf_urbos_3" -> soundDefaults("caf_urbos_3", 41, 42);
+            case "caf_urbos_3" -> soundDefaults("caf_urbos_3", 80, 80, 66);
             case "warsaw_tram" -> soundDefaults("subway", 32, 33);
             case "ice_modern", "ice_modern_top" -> soundDefaults("ice_modern", 47, 40);
             case "class_350" -> soundDefaults("class_350", 41, 41);
