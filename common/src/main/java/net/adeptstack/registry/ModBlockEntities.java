@@ -14,9 +14,9 @@ public class ModBlockEntities {
 
     public static final BlockEntityEntry<TrainSlidingDoorBlockEntity> SLIDING_DOOR =
             REGISTRATE.blockEntity("sliding_door", TrainSlidingDoorBlockEntity::new)
-                    // with Flywheel active the visual draws moving doors and the renderer is skipped,
-                    // without Flywheel (or with a backend that is off) the renderer does it
-                    .visual(() -> TrainSlidingDoorVisual::new, false)
+                    // with Flywheel active the visual draws moving doors and the renderer is skipped, except for
+                    // tinted doors; without Flywheel (or with a backend that is off) the renderer does it
+                    .visual(() -> TrainSlidingDoorVisual::new, TrainSlidingDoorVisual::renderedNormally)
                     .renderer(() -> TrainSlidingDoorBlockRenderer::new)
                     .onRegister(DoorBlockEntityTypes::addType)
                     .register();
