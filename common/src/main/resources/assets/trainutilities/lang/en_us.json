@@ -206,6 +206,7 @@
   "sound.trainutilities.door_sw_nyc_close": "new york city subway door closes",
   "sound.trainutilities.door_pkp_ic_open": "PKP intercity door opens",
   "sound.trainutilities.door_pkp_ic_close": "PKP intercity door closes",
+  "sound.trainutilities.door_pkp_ic_warning": "PKP IC door beeps",
   "sound.trainutilities.door_ic_open": "DB IC door opens",
   "sound.trainutilities.door_ic_close": "DB IC door closes",
   "sound.trainutilities.door_ic_warning": "DB IC door beeps",

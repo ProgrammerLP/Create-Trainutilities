@@ -204,6 +204,7 @@
   "sound.trainutilities.door_sw_nyc_close": "New York City U-Bahn Tür schließt",
   "sound.trainutilities.door_pkp_ic_open": "PKP Intercity Tür öffnet",
   "sound.trainutilities.door_pkp_ic_close": "PKP Intercity Tür schließt",
+  "sound.trainutilities.door_pkp_ic_warning": "PKP IC Tür piept",
   "sound.trainutilities.door_ic_open": "DB IC Tür öffnet",
   "sound.trainutilities.door_ic_close": "DB IC Tür schließt",
   "sound.trainutilities.door_ic_warning": "DB IC Tür piept",

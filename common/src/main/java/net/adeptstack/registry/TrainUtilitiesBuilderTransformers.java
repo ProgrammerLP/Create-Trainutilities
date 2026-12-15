@@ -149,7 +149,7 @@ public class TrainUtilitiesBuilderTransformers {
             case "rrx", "goahead_desiro" -> soundDefaults("rrx", 43, 41);
             case "flirt", "flirt_vias", "ungarian_flirt" -> soundDefaults("flirt", 44, 59, 59);
             case "sw_nyc" -> soundDefaults("sw_nyc", 42, 44);
-            case "pkp_ic_white", "pkp_ic_blue" -> soundDefaults("pkp_ic", 44, 45);
+            case "pkp_ic_white", "pkp_ic_blue" -> soundDefaults("pkp_ic", 44, 43, 40);
             case "ic" -> soundDefaults("ic", 40, 46, 64);
             case "elev_glass", "elev_metal" -> soundDefaults("elevator", 35, 30);
             case "london_1973_stock" -> soundDefaults("london_1973_stock", 38, 40);

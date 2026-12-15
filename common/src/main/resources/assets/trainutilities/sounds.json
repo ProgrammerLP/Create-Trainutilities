@@ -125,6 +125,15 @@
       }
     ]
   },
+  "door_pkp_ic_warning": {
+    "subtitle": "sound.trainutilities.door_pkp_ic_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_pkp_ic_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_ic_open": {
     "subtitle": "sound.trainutilities.door_ic_open",
     "sounds": [
