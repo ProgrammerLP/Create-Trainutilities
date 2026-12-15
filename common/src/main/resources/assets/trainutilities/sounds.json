@@ -242,6 +242,15 @@
       }
     ]
   },
+  "door_london_overground_warning": {
+    "subtitle": "sound.trainutilities.door_london_overground_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_london_overground_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_railjet_open": {
     "subtitle": "sound.trainutilities.door_railjet_open",
     "sounds": [

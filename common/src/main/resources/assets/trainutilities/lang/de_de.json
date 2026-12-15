@@ -217,6 +217,7 @@
   "sound.trainutilities.door_london_s7_stock_warning": "London S7 Stock Tür piept",
   "sound.trainutilities.door_london_overground_open": "London Hochbahn Tür öffnet",
   "sound.trainutilities.door_london_overground_close": "London Hochbahn Tür schließt",
+  "sound.trainutilities.door_london_overground_warning": "London Overground Tür piept",
   "sound.trainutilities.door_railjet_open": "ÖBB Railjet Tür öffnet",
   "sound.trainutilities.door_railjet_close": "ÖBB Railjet Tür schließt",
   "sound.trainutilities.door_sbahn_open": "S-Bahn Tür öffnet",

@@ -219,6 +219,7 @@
   "sound.trainutilities.door_london_s7_stock_warning": "London S7 stock door beeps",
   "sound.trainutilities.door_london_overground_open": "London overground door opens",
   "sound.trainutilities.door_london_overground_close": "London overground door closes",
+  "sound.trainutilities.door_london_overground_warning": "London Overground door beeps",
   "sound.trainutilities.door_railjet_open": "ÖBB Railjet door opens",
   "sound.trainutilities.door_railjet_close": "ÖBB Railjet door closes",
   "sound.trainutilities.door_sbahn_open": "S-Bahn door opens",
