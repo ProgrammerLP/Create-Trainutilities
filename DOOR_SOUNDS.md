@@ -233,7 +233,7 @@ These come with Create: Train Doors. Their files are in `assets/trainutilities/s
 | `trainutilities:pkp_ic` | PKP IC door sound | 2.22 s | 2.15 s | 2.00 s |
 | `trainutilities:ic` | DB IC door sound | 2.01 s | 2.28 s | 3.22 s |
 | `trainutilities:elevator` | elevator door sound | 1.75 s | 1.50 s | – |
-| `trainutilities:london_1973_stock` | London 1973 stock door sound | 1.92 s | 2.02 s | – |
+| `trainutilities:london_1973_stock` | London 1973 stock door sound | 3.10 s | 3.81 s (animation fixed to 2.8 s) | 2.24 s |
 | `trainutilities:london_s7_stock` | London S7 stock door sound | 1.98 s | 2.39 s | 1.86 s |
 | `trainutilities:london_overground` | London Overground door sound | 2.16 s | 3.29 s (animation fixed to 2.3 s) | 2.33 s |
 | `trainutilities:railjet` | ÖBB Railjet door sound | 2.06 s | 2.28 s | – |

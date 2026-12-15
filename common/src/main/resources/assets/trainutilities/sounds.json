@@ -197,6 +197,15 @@
       }
     ]
   },
+  "door_london_1973_stock_warning": {
+    "subtitle": "sound.trainutilities.door_london_1973_stock_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_london_1973_stock_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_london_s7_stock_open": {
     "subtitle": "sound.trainutilities.door_london_s7_stock_open",
     "sounds": [
