@@ -7,7 +7,7 @@ license = "AGPL-3"
 modId = "trainutilities"
 version = "${version}"
 displayName = "Create: Train Doors"
-displayURL = "https://github.com/ProgrammerLP/Create-Trainutilities"
+displayURL = "https://adeptstack.net/products/create-train-doors"
 authors = "AdeptStack"
 description = '''
 Adds train sliding doors with realistic opening and closing sounds, and building blocks for trains and stations.
