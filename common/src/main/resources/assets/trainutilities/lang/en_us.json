@@ -286,7 +286,7 @@
   "gui.trainutilities.door_settings.linked": "Closing same as opening",
   "gui.trainutilities.door_settings.linked.tooltip": "Picks the opening and closing sound together",
   "gui.trainutilities.door_settings.warning": "Beep before closing",
-  "gui.trainutilities.door_settings.warning.tooltip": "Plays the warning of the closing sound before the door closes: on a departing train, which waits for it, or when a placed door is closed by redstone or by hand.",
+  "gui.trainutilities.door_settings.warning.tooltip": "Plays the warning of the closing sound before the door closes: on a departing train or elevator, which waits for it, or when a placed door is closed by redstone or by hand.",
   "gui.trainutilities.door_settings.warning.none": "The selected closing sound has no warning.",
   "gui.trainutilities.door_settings.unknown_sound": "Unknown sound: %s",
   "gui.trainutilities.door_settings.reset": "Default",

@@ -181,7 +181,8 @@ What happens when a train wants to depart:
 - Placed doors, that are not part of a train, warn too: when their **redstone signal** goes off or a player
   **closes them by hand**, they stay open while the warning plays and close afterwards. If the signal comes back
   during the warning, they stay open. Clicking the door again during the warning closes it right away.
-- Elevators do not warn. They wait for their doors as well, but close them right away.
+- Elevators warn too, when they are called to another floor: they wait until the warning is over and the
+  doors are closed.
 
 ## Sound files
 

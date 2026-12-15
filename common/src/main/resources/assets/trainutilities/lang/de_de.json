@@ -284,7 +284,7 @@
   "gui.trainutilities.door_settings.linked": "Schließen wie Öffnen",
   "gui.trainutilities.door_settings.linked.tooltip": "Wählt den Sound für Öffnen und Schließen gemeinsam",
   "gui.trainutilities.door_settings.warning": "Vor dem Schließen piepen",
-  "gui.trainutilities.door_settings.warning.tooltip": "Spielt vor dem Schließen die Warnung des Schließ-Sounds: bei einem abfahrenden Zug, der darauf wartet, oder wenn eine platzierte Tür per Redstone oder von Hand geschlossen wird.",
+  "gui.trainutilities.door_settings.warning.tooltip": "Spielt vor dem Schließen die Warnung des Schließ-Sounds: bei einem abfahrenden Zug oder Aufzug, der darauf wartet, oder wenn eine platzierte Tür per Redstone oder von Hand geschlossen wird.",
   "gui.trainutilities.door_settings.warning.none": "Der gewählte Schließ-Sound hat keine Warnung.",
   "gui.trainutilities.door_settings.unknown_sound": "Unbekannter Sound: %s",
   "gui.trainutilities.door_settings.reset": "Standard",

@@ -106,14 +106,13 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
     /**
      * Train doors beep before they close: when the train wants to depart, a door whose closing sound comes with a
      * warning stays open while the warning plays, and closes afterwards. The train waits for that as well, because
-     * the door is still open. Elevators do not warn.
+     * the door is still open. The same for elevators that were called to another floor.
      *
      * @return whether the door has to stay open this tick
      */
     private boolean tickWarning(MovementContext context, BlockState state, boolean open) {
         CompoundTag data = context.data;
-        boolean departing = open && context.contraption.entity instanceof CarriageContraptionEntity
-                && TrainDoorHelper.isDoorCloseRequested(context);
+        boolean departing = open && TrainDoorHelper.isDoorCloseRequested(context);
         if (!departing) {
             if (data.contains(WARNING_TICKS)) {
                 // called off, e.g. the driver let go of the controls again
@@ -263,8 +262,11 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
         if (TrainDoorHelper.isDoorCloseRequested(context))
             return false;
         Contraption contraption = context.contraption;
-        boolean canOpen = context.motion.length() < 1 / 128f && !contraption.entity.isStalled()
-                || contraption instanceof ElevatorContraption ec && ec.arrived;
+        // Elevators: only once they have arrived. Standing still is not enough, an elevator that reverses mid-way
+        // stands still for a tick, and the doors would open and close again right away (Create's own sliding
+        // doors do that too).
+        boolean canOpen = contraption instanceof ElevatorContraption ec ? ec.arrived
+                : context.motion.length() < 1 / 128f && !contraption.entity.isStalled();
 
         if (!canOpen) {
             context.temporaryData = null;
