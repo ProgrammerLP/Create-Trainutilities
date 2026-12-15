@@ -3,5 +3,6 @@
   "icon": "trainutilities:textures/item/door_1996_stock.png",
   "open": "trainutilities:door_1996_stock_open",
   "close": "trainutilities:door_1996_stock_close",
+  "warning": "trainutilities:door_1996_stock_warning",
   "sort": 22
 }

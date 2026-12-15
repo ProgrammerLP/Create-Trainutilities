@@ -247,6 +247,7 @@
   "sound.trainutilities.door_class_450_warning": "Class 450 Tür piept",
   "sound.trainutilities.door_1996_stock_open": "1996 Stock Tür öffnet",
   "sound.trainutilities.door_1996_stock_close": "1996 Stock Tür schließt",
+  "sound.trainutilities.door_1996_stock_warning": "1996 Stock Tür piept",
 
   "advancement.trainutilities.doors": "Ist das die REALITÄT?",
   "advancement.trainutilities.doors.description": "Bekomme eine der neuen Create: Train Doors Türen",
