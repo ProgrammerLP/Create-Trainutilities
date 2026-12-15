@@ -71,6 +71,15 @@
       }
     ]
   },
+  "door_ic2_warning": {
+    "subtitle": "sound.trainutilities.door_ic2_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_ic2_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_flirt_open": {
     "subtitle": "sound.trainutilities.door_flirt_open",
     "sounds": [
