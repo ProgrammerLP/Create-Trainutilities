@@ -449,6 +449,15 @@
       }
     ]
   },
+  "door_class_450_warning": {
+    "subtitle": "sound.trainutilities.door_class_450_warning",
+    "sounds": [
+      {
+        "name": "trainutilities:door_class_450_warning",
+        "stream": true
+      }
+    ]
+  },
   "door_integral_open": {
     "subtitle": "sound.trainutilities.door_integral_open",
     "sounds": [
