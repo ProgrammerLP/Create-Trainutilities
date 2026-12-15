@@ -165,7 +165,7 @@ public class TrainUtilitiesBuilderTransformers {
             case "elev_glass", "elev_metal" -> soundDefaults("elevator", 35, 30);
             case "london_1973_stock" -> soundDefaults("london_1973_stock", 62, 56, 45);
             case "london_s7_stock" -> soundDefaults("london_s7_stock", 40, 48, 37);
-            case "london_overground", "london_el" -> soundDefaults("london_overground", 43, 46, 47);
+            case "london_overground", "london_el" -> soundDefaults("london_overground", 43, 66, 47);
             case "railjet" -> soundDefaults("railjet", 41, 46, 78);
             case "sbahn_cologne", "sbahn_vrr" -> soundDefaults("sbahn", 52, 41, 58);
             case "talent1", "talent2", "talent3" -> soundDefaults("talent", 49, 47, 55);
@@ -174,7 +174,7 @@ public class TrainUtilitiesBuilderTransformers {
             case "ice_modern", "ice_modern_top" -> soundDefaults("ice_modern", 47, 81, 58);
             case "class_350" -> soundDefaults("class_350", 41, 36, 61);
             case "class_390" -> soundDefaults("class_390", 50, 100, 68);
-            case "class_450" -> soundDefaults("class_450", 40, 32, 60);
+            case "class_450" -> soundDefaults("class_450", 40, 24, 60);
             case "1996_stock" -> soundDefaults("1996_stock", 43, 43, 33);
             default -> soundDefaults("standard", 7, 7);
         };

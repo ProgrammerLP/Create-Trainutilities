@@ -4,6 +4,5 @@
   "open": "trainutilities:door_london_overground_open",
   "close": "trainutilities:door_london_overground_close",
   "warning": "trainutilities:door_london_overground_warning",
-  "close_duration": 46,
   "sort": 12
 }

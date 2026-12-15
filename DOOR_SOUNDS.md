@@ -235,7 +235,7 @@ These come with Create: Train Doors. Their files are in `assets/trainutilities/s
 | `trainutilities:elevator` | elevator door sound | 1.75 s | 1.50 s | – |
 | `trainutilities:london_1973_stock` | London 1973 stock door sound | 3.10 s | 3.81 s (animation fixed to 2.8 s) | 2.24 s |
 | `trainutilities:london_s7_stock` | London S7 stock door sound | 1.98 s | 2.39 s | 1.86 s |
-| `trainutilities:london_overground` | London Overground door sound | 2.16 s | 3.29 s (animation fixed to 2.3 s) | 2.33 s |
+| `trainutilities:london_overground` | London Overground door sound | 2.16 s | 3.29 s | 2.33 s |
 | `trainutilities:railjet` | ÖBB Railjet door sound | 2.06 s | 2.28 s | 3.92 s |
 | `trainutilities:sbahn` | S-Bahn door sound | 2.62 s | 2.03 s | 2.88 s |
 | `trainutilities:talent` | Talent door sound | 2.46 s | 2.37 s | 2.75 s |
@@ -244,7 +244,7 @@ These come with Create: Train Doors. Their files are in `assets/trainutilities/s
 | `trainutilities:ice_modern` | modern DB ICE door sound | 2.35 s | 4.04 s | 2.90 s |
 | `trainutilities:class_350` | Class 350 door sound | 2.04 s | 3.55 s (animation fixed to 1.8 s) | 3.06 s |
 | `trainutilities:class_390` | Class 390 door sound | 2.49 s | 5.54 s (animation fixed to 5 s) | 3.38 s |
-| `trainutilities:class_450` | Class 450 door sound | 2.00 s | 1.60 s | 3.00 s |
+| `trainutilities:class_450` | Class 450 door sound | 2.00 s | 1.60 s (animation fixed to 1.2 s) | 3.00 s |
 | `trainutilities:1996_stock` | 1996 Stock door sound | 2.15 s | 2.16 s | 1.67 s |
 | `trainutilities:integral` | Integral door sound | 4.17 s | 6.13 s (animation fixed to 3 s) | – |
 | `trainutilities:br425` | BR 425 door sound | 2.51 s | 3.52 s | 2.54 s |
