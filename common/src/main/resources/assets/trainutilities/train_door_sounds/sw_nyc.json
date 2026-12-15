@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.nyc_subway_sound",
+  "icon": "trainutilities:textures/item/door_sw_nyc.png",
+  "open": "trainutilities:door_sw_nyc_open",
+  "close": "trainutilities:door_sw_nyc_close",
+  "sort": 6
+}

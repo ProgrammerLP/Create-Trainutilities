@@ -1,0 +1,9 @@
+{
+  "name": "gui.trainutilities.tooltip.class_350_sound",
+  "icon": "trainutilities:textures/item/door_class_350.png",
+  "open": "trainutilities:door_class_350_open",
+  "close": "trainutilities:door_class_350_close",
+  "warning": "trainutilities:door_class_350_warning",
+  "close_duration": 36,
+  "sort": 19
+}

@@ -1,33 +1,31 @@
 package net.adeptstack.network;
 
-import de.mrjulsen.mcdragonlib.network.DLNetworkManager;
-import de.mrjulsen.mcdragonlib.network.NetworkDirection;
-import de.mrjulsen.mcdragonlib.network.NetworkPacketType;
-import de.mrjulsen.mcdragonlib.util.DLUtils;
-import net.adeptstack.network.packets.ChangeDoorSoundPacket;
-import net.adeptstack.network.packets.PlatformBlockPacket;
-
-import static net.adeptstack.Main.MOD_ID;
+import dev.architectury.networking.NetworkManager;
+import dev.architectury.platform.Platform;
+import dev.architectury.utils.Env;
+import net.adeptstack.network.packets.ConfigureDoorPacket;
+import net.adeptstack.network.packets.DoorWarningPacket;
+import net.minecraft.server.level.ServerPlayer;
 
 public class ModNetwork {
 
-    public static final DLNetworkManager CTU_NETWORK_MANAGER = new DLNetworkManager(DLUtils.resourceLocation(MOD_ID, MOD_ID + "_network"), "v1");
+    public static void init() {
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, ConfigureDoorPacket.TYPE, ConfigureDoorPacket.CODEC,
+                (packet, context) -> packet.apply(context));
+        // packets to the client only get a receiver on the client, a dedicated server just has to know the type
+        if (Platform.getEnvironment() == Env.CLIENT) {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, DoorWarningPacket.TYPE, DoorWarningPacket.CODEC,
+                    (packet, context) -> packet.apply(context));
+        } else {
+            NetworkManager.registerS2CPayloadType(DoorWarningPacket.TYPE, DoorWarningPacket.CODEC);
+        }
+    }
 
-    public static final NetworkPacketType.Send<NetworkDirection.C2S, PlatformBlockPacket> PLATFORM_PACKET =
-            CTU_NETWORK_MANAGER.registerSendOnlyPacket(
-                    "send_platform_packet",
-                    NetworkDirection.C2S,
-                    PlatformBlockPacket::handle,
-                    PlatformBlockPacket::new
-            );
+    public static void sendToServer(ConfigureDoorPacket packet) {
+        NetworkManager.sendToServer(packet);
+    }
 
-    public static final NetworkPacketType.Send<NetworkDirection.C2S, ChangeDoorSoundPacket> CHANGE_DOOR_SOUND_PACKET =
-            CTU_NETWORK_MANAGER.registerSendOnlyPacket(
-                    "send_change_door_sound_packet",
-                    NetworkDirection.C2S,
-                    ChangeDoorSoundPacket::handle,
-                    ChangeDoorSoundPacket::new
-            );
-
-    public static void networkInit() { }
+    public static void sendToPlayers(Iterable<ServerPlayer> players, DoorWarningPacket packet) {
+        NetworkManager.sendToPlayers(players, packet);
+    }
 }

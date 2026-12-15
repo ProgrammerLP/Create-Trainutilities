@@ -13,9 +13,6 @@ import net.minecraft.nbt.CompoundTag;
  * side, because our movement behaviour and moving interaction are separate classes, so their
  * mixins do not reach us. These helpers fill that gap.
  * <p>
- * On 1.21.1 this is compiled against the unofficial neoforge port
- * (modrinth.com/mod/create-steam-n-rails-1.21.1), since there is no official release yet.
- * <p>
  * Everything here is safe to call without Steam 'n' Rails installed, in which case every door
  * behaves like {@code NORMAL}.
  */

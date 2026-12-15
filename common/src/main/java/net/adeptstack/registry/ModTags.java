@@ -42,7 +42,6 @@ public class ModTags {
     public enum AllBlockTags {
         DOORS,
         LINE_BLOCKS,
-        PLATFORM_BLOCKS,
         FRAMEABLE(FRAMEDBLOCKS)
         ;
 
@@ -95,7 +94,6 @@ public class ModTags {
 
     public enum AllItemTags {
         DOORS,
-        PLATFORM_BLOCKS,
         LINE_BLOCKS
         ;
 

@@ -6,17 +6,14 @@ import com.simibubi.create.content.decoration.palettes.GlassPaneBlock;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
+import net.adeptstack.Main;
+import net.adeptstack.api.TrainDoorBuilder;
+import net.adeptstack.api.TrainDoorsAPI;
 import net.adeptstack.behaviour.doorBlock.DoorBlockMovementBehaviour;
 import net.adeptstack.behaviour.doorBlock.DoorBlockMovingInteraction;
-import net.adeptstack.behaviour.slidingDoor.TrainSlidingDoorMovementBehaviour;
-import net.adeptstack.behaviour.slidingDoor.TrainSlidingDoorMovingInteraction;
-import net.adeptstack.blocks.panelBlocks.IsoWallBlock;
-import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockCH;
-import net.adeptstack.utils.TrainSlidingDoorProperties;
+import net.adeptstack.utils.DoorSettings;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
 import net.adeptstack.blocks.LineBlock;
-import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockDE;
-import net.adeptstack.blocks.panelBlocks.platformBlocks.PlatformBlockNL;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -28,74 +25,23 @@ import net.minecraft.world.level.material.MapColor;
 
 import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.interactionBehaviour;
 import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
-import static com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock.GLASS_SET_TYPE;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 import static net.adeptstack.Main.REGISTRATE;
-import static net.adeptstack.registry.ModTabs.TRAINUTILS_TAB;
 
 @SuppressWarnings({"unused","removal"})
 public class TrainUtilitiesBuilderTransformers {
-
-    public static BlockEntry<PlatformBlockDE> DEPlatformBlock(String id, MapColor color) {
-        return REGISTRATE
-                .block(id, PlatformBlockDE::new)
-                .initialProperties(() -> Blocks.IRON_BARS)
-                .properties(p -> p.mapColor(color)
-                        .sound(SoundType.METAL))
-                .transform(pickaxeOnly())
-                .tag(ModTags.AllBlockTags.PLATFORM_BLOCKS.tag)
-                .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
-                .item()
-                .tag(ModTags.AllItemTags.PLATFORM_BLOCKS.tag)
-                .build()
-                .register();
-    }
-
-    public static BlockEntry<PlatformBlockNL> NLPlatformBlock(String id, MapColor color) {
-        return REGISTRATE
-                .block(id, PlatformBlockNL::new)
-                .initialProperties(() -> Blocks.IRON_BARS)
-                .properties(p -> p.mapColor(color)
-                        .sound(SoundType.METAL))
-                .transform(pickaxeOnly())
-                .tag(ModTags.AllBlockTags.PLATFORM_BLOCKS.tag)
-                .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
-                .item()
-                .tag(ModTags.AllItemTags.PLATFORM_BLOCKS.tag)
-                .build()
-                .register();
-    }
-
-    public static BlockEntry<PlatformBlockCH> CHPlatformBlock(String id, MapColor color) {
-        return REGISTRATE
-                .block(id, PlatformBlockCH::new)
-                .initialProperties(() -> Blocks.IRON_BARS)
-                .properties(p -> p.mapColor(color)
-                        .sound(SoundType.METAL))
-                .transform(pickaxeOnly())
-                .tag(ModTags.AllBlockTags.PLATFORM_BLOCKS.tag)
-                .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
-                .item()
-                .tag(ModTags.AllItemTags.PLATFORM_BLOCKS.tag)
-                .build()
-                .register();
-    }
 
     public static BlockEntry<TransparentBlock> GlassBlock(String id, MapColor color) {
         return REGISTRATE
                 .block(id, TransparentBlock::new)
                 .initialProperties(() -> Blocks.GLASS)
-                .properties(p -> p.sound(SoundType.GLASS)
-                        .mapColor(color)
-                        .noOcclusion()
-                        .isViewBlocking((s, w, b) -> false)
-                        .isSuffocating((s, w, b) -> false))
-                .addLayer(() -> RenderType::cutout)
+                .properties(p -> p.sound(SoundType.GLASS).mapColor(color).noOcclusion().isViewBlocking((s, w, b) -> false))
+                ///.addLayer(() -> RenderType::translucent)
                 .transform(pickaxeOnly())
                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
                 .item()
-                .tab(TRAINUTILS_TAB.getKey())
+                .tab(ModTabs.DOORS_TAB.getKey())
                 .build()
                 .register();
     }
@@ -105,12 +51,12 @@ public class TrainUtilitiesBuilderTransformers {
                 .block(id, GlassPaneBlock::new)
                 .initialProperties(() -> Blocks.GLASS_PANE)
                 .properties(p -> p.sound(SoundType.GLASS).mapColor(color))
-                .addLayer(() -> RenderType::cutout)
+                .addLayer(() -> RenderType::translucent)
                 .transform(pickaxeOnly())
                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
                 .item()
-                .tab(TRAINUTILS_TAB.getKey())
+                .tab(ModTabs.DOORS_TAB.getKey())
                 .build()
                 .register();
     }
@@ -124,20 +70,7 @@ public class TrainUtilitiesBuilderTransformers {
                 .tag(ModTags.AllBlockTags.FRAMEABLE.tag)
                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
                 .item()
-                .tab(TRAINUTILS_TAB.getKey())
-                .build()
-                .register();
-    }
-
-    public static BlockEntry<IsoWallBlock> IsoWallBlock(String id, MapColor color) {
-        return REGISTRATE
-                .block(id, IsoWallBlock::new)
-                .initialProperties(() -> Blocks.IRON_BARS)
-                .properties(p -> p.mapColor(MapColor.WOOL)
-                        .sound(SoundType.METAL))
-                .transform(pickaxeOnly())
-                .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
-                .item()
+                .tab(ModTabs.DOORS_TAB.getKey())
                 .build()
                 .register();
     }
@@ -153,7 +86,7 @@ public class TrainUtilitiesBuilderTransformers {
                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
                 .item()
                 .tag(ModTags.AllItemTags.LINE_BLOCKS.tag)
-                .tab(TRAINUTILS_TAB.getKey())
+                .tab(ModTabs.DOORS_TAB.getKey())
                 .build()
                 .register();
     }
@@ -177,8 +110,18 @@ public class TrainUtilitiesBuilderTransformers {
                 .build();
     }
 
+    /**
+     * For the plain doors (CIS): metal block sounds (placing, breaking, stepping), but opened by hand and with the
+     * opening and closing sounds of the spruce door they had before. DoorBlock takes its block sound from the set type.
+     */
+    private static final BlockSetType METAL_HAND_DOOR = new BlockSetType("trainutilities:metal_hand_door", true, true, true,
+            BlockSetType.PressurePlateSensitivity.EVERYTHING, SoundType.METAL, SoundEvents.WOODEN_DOOR_CLOSE, SoundEvents.WOODEN_DOOR_OPEN,
+            SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundEvents.WOODEN_TRAPDOOR_OPEN,
+            SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_ON,
+            SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundEvents.WOODEN_BUTTON_CLICK_ON);
+
     public static BlockEntry<DoorBlock> DefaultMinecraftDoor(String type, MapColor colour) {
-        return REGISTRATE.block("door_" + type, p -> new DoorBlock(BlockSetType.SPRUCE, p))
+        return REGISTRATE.block("door_" + type, p -> new DoorBlock(METAL_HAND_DOOR, p))
                 .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
                 .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
                 .transform(TrainUtilitiesBuilderTransformers.defaultDoor(type))
@@ -186,199 +129,63 @@ public class TrainUtilitiesBuilderTransformers {
                 .register();
     }
 
-    public static <B extends TrainSlidingDoorBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> slidingDoor(String type) {
-        return b -> b.initialProperties(() -> Blocks.OAK_DOOR) // for villager AI..
-                .properties(p -> p.strength(3.0F, 6.0F))
-                .transform(pickaxeOnly())
-                .onRegister(interactionBehaviour(new TrainSlidingDoorMovingInteraction()))
-                .onRegister(movementBehaviour(new TrainSlidingDoorMovementBehaviour(type)))
-                .tag(BlockTags.DOORS)
-                .tag(ModTags.AllBlockTags.DOORS.tag)
-                .tag(AllTags.AllBlockTags.NON_DOUBLE_DOOR.tag)
-                .loot((lr, block) -> lr.add(block, lr.createDoorTable(block)))
-                .item()
-                .tag(ItemTags.DOORS)
-                .tag(ModTags.AllItemTags.DOORS.tag)
-                .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
-                .tab(ModTabs.DOORS_TAB.getKey())
-                .build();
-    }
-
     public static BlockEntry<TrainSlidingDoorBlock> TrainSlidingDoor(String type, boolean folds, MapColor colour) {
-        return REGISTRATE.block("door_" + type, p -> new TrainSlidingDoorBlock(p, GLASS_SET_TYPE.get(), folds, GetSlidingDoorDefaultSound(type)))
-                .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
-                .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
-                .addLayer(() -> RenderType::cutoutMipped)
-                .transform(TrainUtilitiesBuilderTransformers.slidingDoor(type))
-                .properties(BlockBehaviour.Properties::noOcclusion)
-                .register();
+        return trainDoor(type, folds, colour).register();
     }
 
     public static BlockEntry<TrainSlidingDoorBlock> TintedTrainSlidingDoor(String type, boolean folds, MapColor colour) {
-        return REGISTRATE.block("door_" + type, p -> new TrainSlidingDoorBlock(p, GLASS_SET_TYPE.get(), folds, GetSlidingDoorDefaultSound(type)))
-                .initialProperties(AllBlocks.FRAMED_GLASS_DOOR)
-                .properties(p -> p.sound(SoundType.METAL).mapColor(colour))
-                .addLayer(() -> RenderType::cutoutMipped)
-                .transform(TrainUtilitiesBuilderTransformers.slidingDoor(type))
-                .properties(BlockBehaviour.Properties::noOcclusion)
-                .register();
+        return trainDoor(type, folds, colour).tintedGlass().register();
+    }
+
+    /** Our own doors go through the same builder as the doors of addons. */
+    private static TrainDoorBuilder trainDoor(String type, boolean folds, MapColor colour) {
+        TrainDoorBuilder builder = TrainDoorsAPI.slidingDoor(REGISTRATE, "door_" + type)
+                .defaultSettings(GetDefaultDoorSettings(type))
+                .color(colour)
+                .tab(ModTabs.DOORS_TAB.getKey());
+        if (type.equals("stripped_spruce"))
+            builder.sound(SoundType.WOOD);
+        return folds ? builder.folding() : builder;
     }
 
     /**
-     * Cache for {@link #GetSlidingDoorProperties(int)}. The properties are immutable, so every door
-     * of a sound variant can share one instance instead of building a new one every tick.
-     * Sized after the range of {@link TrainSlidingDoorBlock#DOOR_SOUND}.
+     * Sounds and animation durations a door of the given type starts with. The sounds are keys of the definitions
+     * in {@code assets/trainutilities/train_door_sounds}, the durations are the lengths of those sound files in ticks
+     * (the server cannot measure them itself).
      */
-    private static final TrainSlidingDoorProperties[] SLIDING_DOOR_PROPERTIES =
-            new TrainSlidingDoorProperties[23];
-
-    public static TrainSlidingDoorProperties GetSlidingDoorProperties(int variant) {
-        if (variant < 0 || variant >= SLIDING_DOOR_PROPERTIES.length)
-            return BuildSlidingDoorProperties(variant);
-
-        TrainSlidingDoorProperties cached = SLIDING_DOOR_PROPERTIES[variant];
-        if (cached == null) {
-            cached = BuildSlidingDoorProperties(variant);
-            SLIDING_DOOR_PROPERTIES[variant] = cached;
-        }
-        return cached;
+    public static DoorSettings GetDefaultDoorSettings(String type) {
+        return switch (type) {
+            case "ice", "ice_top" -> soundDefaults("ice", 39, 60, 51);
+            case "ic2" -> soundDefaults("ic2", 59, 64, 36);
+            case "rrx", "goahead_desiro" -> soundDefaults("rrx", 60, 55, 49);
+            case "flirt", "flirt_vias", "ungarian_flirt" -> soundDefaults("flirt", 44, 59, 59);
+            case "sw_nyc" -> soundDefaults("sw_nyc", 42, 44);
+            case "pkp_ic_white", "pkp_ic_blue" -> soundDefaults("pkp_ic", 44, 43, 40);
+            case "ic" -> soundDefaults("ic", 40, 46, 64);
+            case "elev_glass", "elev_metal" -> soundDefaults("elevator", 35, 30);
+            case "london_1973_stock" -> soundDefaults("london_1973_stock", 62, 56, 45);
+            case "london_s7_stock" -> soundDefaults("london_s7_stock", 40, 48, 37);
+            case "london_overground", "london_el" -> soundDefaults("london_overground", 43, 66, 47);
+            case "railjet" -> soundDefaults("railjet", 41, 46, 78);
+            case "sbahn_cologne", "sbahn_vrr" -> soundDefaults("sbahn", 52, 41, 58);
+            case "talent1", "talent2", "talent3" -> soundDefaults("talent", 49, 47, 55);
+            case "caf_urbos_3" -> soundDefaults("caf_urbos_3", 80, 80, 66);
+            case "warsaw_tram" -> soundDefaults("subway", 32, 33);
+            case "ice_modern", "ice_modern_top" -> soundDefaults("ice_modern", 47, 81, 58);
+            case "class_350" -> soundDefaults("class_350", 41, 36, 61);
+            case "class_390" -> soundDefaults("class_390", 50, 100, 68);
+            case "class_450" -> soundDefaults("class_450", 40, 20, 60);
+            case "1996_stock" -> soundDefaults("1996_stock", 43, 43, 33);
+            default -> soundDefaults("standard", 7, 7);
+        };
     }
 
-    private static TrainSlidingDoorProperties BuildSlidingDoorProperties(int variant) {
-        if (variant == 2) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_ICE_OPEN.get(), ModSounds.DOOR_ICE_CLOSE.get(), .025f);
-        }
-        else if (variant == 3) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_IC2_OPEN.get(), ModSounds.DOOR_IC2_CLOSE.get(), .025f);
-        }
-        else if (variant == 4) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_RRX_OPEN.get(), ModSounds.DOOR_RRX_CLOSE.get(), .025f);
-        }
-        else if (variant == 5) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_FLIRT_OPEN.get(), ModSounds.DOOR_FLIRT_CLOSE.get(), .025f);
-        }
-        else if (variant == 6) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_SW_NYC_OPEN.get(), ModSounds.DOOR_SW_NYC_CLOSE.get(), .025f);
-        }
-        else if (variant == 7) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_PKP_IC_OPEN.get(), ModSounds.DOOR_PKP_IC_CLOSE.get(), .025f);
-        }
-        else if (variant == 8) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_IC_OPEN.get(), ModSounds.DOOR_IC_CLOSE.get(), .025f);
-        }
-        else if (variant == 9) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_ELEV_OPEN.get(), ModSounds.DOOR_ELEV_CLOSE.get(), .045f);
-        }
-        else if (variant == 10) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_LONDON_1973_STOCK_OPEN.get(), ModSounds.DOOR_LONDON_1973_STOCK_CLOSE.get(), .025f);
-        }
-        else if (variant == 11) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_LONDON_S7_STOCK_OPEN.get(), ModSounds.DOOR_LONDON_S7_STOCK_CLOSE.get(), .025f);
-        }
-        else if (variant == 12) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_LONDON_OVERGROUND_OPEN.get(), ModSounds.DOOR_LONDON_OVERGROUND_CLOSE.get(), .025f);
-        }
-        else if (variant == 13) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_RAILJET_OPEN.get(), ModSounds.DOOR_RAILJET_CLOSE.get(), .025f);
-        }
-        else if (variant == 14) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_SBAHN_OPEN.get(), ModSounds.DOOR_SBAHN_CLOSE.get(), .025f);
-        }
-        else if (variant == 15) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_TALENT_OPEN.get(), ModSounds.DOOR_TALENT_CLOSE.get(), .025f);
-        }
-        else if (variant == 16) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_CAF_URBOS_3_OPEN.get(), ModSounds.DOOR_CAF_URBOS_3_CLOSE.get(), .025f);
-        }
-        else if (variant == 17) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_SUBWAY_OPEN.get(), ModSounds.DOOR_SUBWAY_CLOSE.get(), .035f);
-        }
-        else if (variant == 18) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_ICE_MODERN_OPEN.get(), ModSounds.DOOR_ICE_MODERN_CLOSE.get(), .025f);
-        }
-        else if (variant == 19) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_CLASS_350_OPEN.get(), ModSounds.DOOR_CLASS_350_CLOSE.get(), .025f);
-        }
-        else if (variant == 20) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_CLASS_390_OPEN.get(), ModSounds.DOOR_CLASS_390_CLOSE.get(), .025f);
-        }
-        else if (variant == 21) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_CLASS_450_OPEN.get(), ModSounds.DOOR_CLASS_450_CLOSE.get(), .025f);
-        }
-        else if (variant == 22) {
-            return new TrainSlidingDoorProperties(ModSounds.DOOR_1996_STOCK_OPEN.get(), ModSounds.DOOR_1996_STOCK_CLOSE.get(), .025f);
-        }
-        else {
-            return new TrainSlidingDoorProperties(SoundEvents.IRON_DOOR_OPEN, SoundEvents.IRON_DOOR_CLOSE, .15f);
-        }
+    private static DoorSettings soundDefaults(String sound, int openDuration, int closeDuration) {
+        return soundDefaults(sound, openDuration, closeDuration, 0);
     }
 
-    public static int GetSlidingDoorDefaultSound(String type) {
-        if (type == "ice" || type == "ice_top") {
-            return 2;
-        }
-        else if (type == "ic2") {
-            return 3;
-        }
-        else if (type == "rrx" || type == "goahead_desiro") {
-            return 4;
-        }
-        else if (type == "flirt" || type == "flirt_vias" || type == "ungarian_flirt") {
-            return 5;
-        }
-        else if (type == "sw_nyc") {
-            return 6;
-        }
-        else if (type == "pkp_ic_white" || type == "pkp_ic_blue") {
-            return 7;
-        }
-        else if (type == "ic") {
-            return 8;
-        }
-        else if (type == "elev_glass" || type == "elev_metal") {
-            return 9;
-        }
-        else if (type == "london_1973_stock") {
-            return 10;
-        }
-        else if (type == "london_s7_stock") {
-            return 11;
-        }
-        else if (type == "london_overground" || type == "london_el") {
-            return 12;
-        }
-        else if (type == "railjet") {
-            return 13;
-        }
-        else if (type == "sbahn_cologne" || type == "sbahn_vrr") {
-            return 14;
-        }
-        else if (type == "talent1" || type == "talent2" || type == "talent3") {
-            return 15;
-        }
-        else if (type == "caf_urbos_3") {
-            return 16;
-        }
-        else if (type == "warsaw_tram") {
-            return 17;
-        }
-        else if (type == "ice_modern_top" || type == "ice_modern") {
-            return 18;
-        }
-        else if (type == "class_350") {
-            return 19;
-        }
-        else if (type == "class_390") {
-            return 20;
-        }
-        else if (type == "class_450") {
-            return 21;
-        }
-        else if (type == "1996_stock") {
-            return 22;
-        }
-        else {
-            return 0;
-        }
+    /** @param warningDuration ticks trains beep before closing, the length of the sound's warning, 0 for none */
+    private static DoorSettings soundDefaults(String sound, int openDuration, int closeDuration, int warningDuration) {
+        return new DoorSettings(Main.asResource(sound), Main.asResource(sound), openDuration, closeDuration, true, warningDuration);
     }
 }

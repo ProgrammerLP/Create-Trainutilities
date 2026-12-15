@@ -1,0 +1,8 @@
+{
+  "name": "gui.trainutilities.tooltip.ice_sound",
+  "icon": "trainutilities:textures/item/door_ice.png",
+  "open": "trainutilities:door_ice_open",
+  "close": "trainutilities:door_ice_close",
+  "warning": "trainutilities:door_ice_warning",
+  "sort": 2
+}

@@ -1,0 +1,8 @@
+{
+  "name": "gui.trainutilities.tooltip.ic_sound",
+  "icon": "trainutilities:textures/item/door_ic.png",
+  "open": "trainutilities:door_ic_open",
+  "close": "trainutilities:door_ic_close",
+  "warning": "trainutilities:door_ic_warning",
+  "sort": 8
+}

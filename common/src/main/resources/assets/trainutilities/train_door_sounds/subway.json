@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.subway_sound",
+  "icon": "trainutilities:textures/item/door_warsaw_tram.png",
+  "open": "trainutilities:door_subway_open",
+  "close": "trainutilities:door_subway_close",
+  "sort": 17
+}

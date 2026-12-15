@@ -1,0 +1,8 @@
+{
+  "name": "gui.trainutilities.tooltip.railjet_sound",
+  "icon": "trainutilities:textures/item/door_railjet.png",
+  "open": "trainutilities:door_railjet_open",
+  "close": "trainutilities:door_railjet_close",
+  "warning": "trainutilities:door_railjet_warning",
+  "sort": 13
+}

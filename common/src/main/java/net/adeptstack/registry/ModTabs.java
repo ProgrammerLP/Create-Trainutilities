@@ -16,12 +16,6 @@ public class ModTabs {
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(MOD_ID, Registries.CREATIVE_MODE_TAB);
 
-    public static final RegistrySupplier<CreativeModeTab> TRAINUTILS_TAB = CREATIVE_MODE_TABS.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "trainutils_tab"),
-            () -> CreativeTabRegistry.create(
-                    Component.translatable("itemGroup." + MOD_ID + ".trainutils_tab"), // Tab Name
-                    () -> new ItemStack(ModBlocks.BOTTOM_REDLINE_BLOCK.asItem()) // Icon
-            ));
-
     public static final RegistrySupplier<CreativeModeTab> DOORS_TAB = CREATIVE_MODE_TABS.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "doors_tab"),
             () -> CreativeTabRegistry.create(
                     Component.translatable("itemGroup." + MOD_ID + ".doors_tab"), // Tab Name

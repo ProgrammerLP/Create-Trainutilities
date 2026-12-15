@@ -1,15 +1,16 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
-#issueTrackerURL = ""
-license = "GNU General Public License v3.0"
+issueTrackerURL = "https://github.com/ProgrammerLP/Create-Trainutilities/issues"
+license = "AGPL-3"
 
 [[mods]]
 modId = "trainutilities"
 version = "${version}"
-displayName = "Create Train Utilities"
-authors = "ProgrammerLP"
+displayName = "Create: Train Doors"
+displayURL = "https://adeptstack.net/products/create-train-doors"
+authors = "Adeptstack"
 description = '''
-Mod that adds custom sliding doors with realistic opening & closing sounds and station blocks, and also building blocks for stations and trains.
+Adds train sliding doors with realistic opening, closing and warning sounds, and building blocks for trains.
 '''
 logoFile = "mod_icon.png"
 
@@ -35,20 +36,13 @@ ordering = "BEFORE"
 side = "BOTH"
 
 [[dependencies.trainutilities]]
-modId = "dragonlib"
-type = "required"
-versionRange = "[beta-3.0.23,)"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies.trainutilities]]
 modId = "create"
 type = "required"
-versionRange = "[6.0.7,]"
+versionRange = "[6.0.10,)"
 ordering = "NONE"
 side = "BOTH"
 
-# Optional, enables the Steam 'n' Rails sliding door modes on TrainUtilities doors.
+# Optional, enables the Steam 'n' Rails sliding door modes on train doors.
 # Range kept wide on purpose: 1.21.1 is only served by the unofficial 0.x port for now.
 [[dependencies.trainutilities]]
 modId = "railways"

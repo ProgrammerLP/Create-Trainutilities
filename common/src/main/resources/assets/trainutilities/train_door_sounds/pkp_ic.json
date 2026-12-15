@@ -1,0 +1,8 @@
+{
+  "name": "gui.trainutilities.tooltip.pkp_ic_sound",
+  "icon": "trainutilities:textures/item/door_pkp_ic_blue.png",
+  "open": "trainutilities:door_pkp_ic_open",
+  "close": "trainutilities:door_pkp_ic_close",
+  "warning": "trainutilities:door_pkp_ic_warning",
+  "sort": 7
+}

@@ -1,0 +1,7 @@
+{
+  "name": "gui.trainutilities.tooltip.elevator_sound",
+  "icon": "trainutilities:textures/item/door_elev_glass.png",
+  "open": "trainutilities:door_elev_open",
+  "close": "trainutilities:door_elev_close",
+  "sort": 9
+}

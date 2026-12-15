@@ -1,0 +1,9 @@
+{
+  "name": "gui.trainutilities.tooltip.class_390_sound",
+  "icon": "trainutilities:textures/item/door_class_390.png",
+  "open": "trainutilities:door_class_390_open",
+  "close": "trainutilities:door_class_390_close",
+  "warning": "trainutilities:door_class_390_warning",
+  "close_duration": 100,
+  "sort": 20
+}

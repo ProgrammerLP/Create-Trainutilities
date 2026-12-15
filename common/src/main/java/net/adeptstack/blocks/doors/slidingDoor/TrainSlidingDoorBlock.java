@@ -3,40 +3,53 @@ package net.adeptstack.blocks.doors.slidingDoor;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import net.adeptstack.client.ClientWrapper;
+import net.adeptstack.utils.DoorSettings;
 import net.adeptstack.utils.PlacementUtils;
+import net.adeptstack.registry.DoorBlockEntityTypes;
 import net.adeptstack.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class TrainSlidingDoorBlock extends SlidingDoorBlock {
 
-    public static final IntegerProperty DOOR_SOUND = IntegerProperty.create("door_sound", 0, 22);
+    /** Sounds and duration a door of this type starts with, until a player changes them. */
+    private final DoorSettings defaultSettings;
+    /** Semi transparent glass, has to be rendered translucent instead of cutout. */
+    private final boolean tintedGlass;
 
-    public TrainSlidingDoorBlock(Properties properties, BlockSetType type, boolean isFolding, int defaultSound) {
+    public TrainSlidingDoorBlock(Properties properties, BlockSetType type, boolean isFolding, boolean tintedGlass, DoorSettings defaultSettings) {
         super(properties, type, isFolding);
-
-        this.registerDefaultState(this.stateDefinition.any()
-                .setValue(DOOR_SOUND, defaultSound)
-        );
+        this.tintedGlass = tintedGlass;
+        this.defaultSettings = defaultSettings;
+        // every door, ours and those of addons, has to be a valid block of the door block entity types
+        DoorBlockEntityTypes.addDoor(this);
     }
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
-        super.createBlockStateDefinition(pBuilder);
-        pBuilder.add(DOOR_SOUND);
+    public boolean hasTintedGlass() {
+        return tintedGlass;
+    }
+
+    public DoorSettings getDefaultSettings() {
+        return defaultSettings;
+    }
+
+    public static DoorSettings getDefaultSettings(BlockState state) {
+        return state.getBlock() instanceof TrainSlidingDoorBlock door ? door.defaultSettings : DoorSettings.FALLBACK;
     }
 
     public static boolean isDoubleDoor(DoorHingeSide hinge, BlockPos pos, Direction facing, MovementContext context) {
@@ -61,16 +74,74 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
         return false;
     }
 
+    /** @return the position of the other door, if this door is one half of a double door */
+    public static BlockPos getDoubleDoorPartner(BlockPos pos, BlockState state) {
+        Direction facing = state.getValue(FACING);
+        return pos.relative(state.getValue(HINGE) == DoorHingeSide.LEFT ? facing.getClockWise() : facing.getCounterClockWise());
+    }
+
+    /** In world counterpart of the contraption check above. */
+    public static boolean isDoubleDoor(BlockGetter level, BlockPos pos, BlockState state) {
+        BlockState partner = level.getBlockState(getDoubleDoorPartner(pos, state));
+        // not Create's SlidingDoorBlock.isDoubleDoor: that one also requires the other door to be in the opposite
+        // open state, because Create calls it with the state a door is about to switch to
+        return partner.getBlock() instanceof TrainSlidingDoorBlock
+                && partner.getValue(HINGE) != state.getValue(HINGE)
+                && partner.getValue(FACING) == state.getValue(FACING)
+                && partner.getValue(HALF) == state.getValue(HALF);
+    }
+
     @Override
-    public InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult pHit) {
-        if (!pPlayer.isShiftKeyDown()) {
+    protected InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult pHit) {
+        // players that may not build (adventure, spectator) cannot change door settings
+        if (!pPlayer.isShiftKeyDown() || !pPlayer.mayBuild()) {
+            // closing by hand: warn first, if the closing sound comes with a warning. Clicking again during the
+            // warning closes the door right away.
+            BlockPos lowerPos = pState.getValue(HALF) == DoubleBlockHalf.UPPER ? pPos.below() : pPos;
+            if (pState.getValue(OPEN) && pLevel.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door
+                    && !door.isWarning() && door.getSettings().warningTicks() > 0) {
+                if (!pLevel.isClientSide())
+                    door.holdForWarning(TrainSlidingDoorBlockEntity.WarningCause.HAND);
+                return InteractionResult.sidedSuccess(pLevel.isClientSide());
+            }
             return super.useWithoutItem(pState, pLevel, pPos, pPlayer, pHit);
         } else {
             if (pLevel.isClientSide) {
-                ClientWrapper.openChangeDoorSoundScreen(pPos, pState);
+                ClientWrapper.openDoorSettingsScreen(pPos, pState);
             }
             return InteractionResult.SUCCESS;
         }
+    }
+
+    /**
+     * A door that is not part of a train warns before it closes when its redstone signal goes off, if its closing
+     * sound comes with a warning: it stays open while the warning plays, its block entity closes it afterwards.
+     * Closing by hand works the same way, see {@link #use}.
+     */
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+        if (!level.isClientSide() && state.getValue(OPEN) && state.getValue(POWERED) && !isDoorPowered(level, pos, state)) {
+            BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+            if (level.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door
+                    && door.holdForWarning(TrainSlidingDoorBlockEntity.WarningCause.REDSTONE))
+                return;
+        }
+        super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (state.getValue(HALF) == DoubleBlockHalf.UPPER)
+            return ModBlockEntities.SLIDING_DOOR_UPPER.create(pos, state);
+        return super.newBlockEntity(pos, state);
+    }
+
+    @Override
+    public <S extends BlockEntity> BlockEntityTicker<S> getTicker(Level level, BlockState state, BlockEntityType<S> type) {
+        // the block entity of the upper half only forwards clipboard actions, it has nothing to tick
+        if (state.getValue(HALF) == DoubleBlockHalf.UPPER)
+            return null;
+        return super.getTicker(level, state, type);
     }
 
     @Override

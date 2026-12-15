@@ -14,8 +14,6 @@
   "block.trainutilities.pkp_block_blue": "Bloque PKP Intercity Azul",
   "block.trainutilities.cis_amendorf_block_1": "Bloque CIS Amendorf (Tipo 1)",
   "block.trainutilities.cis_amendorf_block_2": "Bloque CIS Amendorf (Tipo 2)",
-  "block.trainutilities.iso_wall_block": "Muro de aislamiento acústico",
-  "block.trainutilities.iso_wall_block_green": "Muro de aislamiento acústico (Verde)",
   "block.trainutilities.frameless_glass_pane": "Panel de cristal sin marco",
   "block.trainutilities.budapest_block_black": "Bloque Budapest negro",
   "block.trainutilities.budapest_block_yellow": "Bloque Budapest amarillo",
@@ -179,9 +177,6 @@
   "block.trainutilities.door_1996_stock.tooltip.condition1": "Al hacer clic derecho con Mayús con la mano principal vacía.",
   "block.trainutilities.door_1996_stock.tooltip.behaviour1": "Abre un menú para _cambiar_ el _sonido de la puerta_.",
 
-  "block.trainutilities.de_platform_block": "Bloque de andén alemán",
-  "block.trainutilities.nl_platform_block": "Bloque de andén holandés",
-  "block.trainutilities.ch_platform_block": "Bloque de andén suizo",
 
   "item.trainutilities.processing_unit": "Unidad de procesamiento",
   "item.trainutilities.sound_unit": "Unidad de sonido",
@@ -238,22 +233,15 @@
   "sound.trainutilities.door_1996_stock_open": "Puerta 1996 Stock se abre",
   "sound.trainutilities.door_1996_stock_close": "Puerta 1996 Stock se cierra",
 
-  "advancement.trainutilities.platform_block": "¡Era moderna!",
-  "advancement.trainutilities.platform_block.description": "Recibe un bloque de andén",
   "advancement.trainutilities.doors": "¿Esto es REALIDAD?",
-  "advancement.trainutilities.doors.description": "Recibe una de las nuevas puertas de Create: TrainUtilities",
+  "advancement.trainutilities.doors.description": "Recibe una de las nuevas puertas de Create: Train Doors",
   "advancement.trainutilities.incomplete_prototype_doors": "¡Un primer borrador!",
   "advancement.trainutilities.incomplete_prototype_doors.description": "Chirría y se atasca.",
   "advancement.trainutilities.door_ingrediants": "Almacén de componentes",
   "advancement.trainutilities.door_ingrediants.description": "Posee al menos un componente básico de puerta",
 
-  "itemGroup.trainutilities.trainutils_tab": "Create: TrainUtilities",
-  "itemGroup.trainutilities.doors_tab": "Create: TrainUtilities - Doors",
+  "itemGroup.trainutilities.doors_tab": "Create: Train Doors",
 
-  "gui.trainutilities.selection_screen.blockplacementscreen_de": "Bloques de andén alemán",
-  "gui.trainutilities.selection_screen.blockplacementscreen_nl": "Bloques de andén holandés",
-  "gui.trainutilities.selection_screen.blockplacementscreen_ch": "Bloques de andén suizo",
-  "gui.trainutilities.selection_screen.changeDoorSoundScreen": "Cambiar sonidos de puerta",
 
   "gui.trainutilities.tooltip.default_sound": "sonido de puerta predeterminado",
   "gui.trainutilities.tooltip.ice_sound": "sonido de puerta DB ICE",

@@ -43,7 +43,7 @@ public class ModItems {
 
     private static ItemEntry<Item> item(String name) {
         return Main.REGISTRATE.item(name, Item::new)
-                .tab(ModTabs.TRAINUTILS_TAB.getKey())
+                .tab(ModTabs.DOORS_TAB.getKey())
                 .register();
     }
 

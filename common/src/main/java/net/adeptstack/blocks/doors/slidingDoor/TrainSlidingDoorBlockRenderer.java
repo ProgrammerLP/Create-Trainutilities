@@ -17,13 +17,19 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<TrainSlidingDoorBlockEntity> {
+
+    /** Folding door partials per block, so the registry lookup does not happen every frame. */
+    private static final Map<Block, Couple<PartialModel>> FOLDING_PARTIALS = new IdentityHashMap<>();
 
     public TrainSlidingDoorBlockRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -43,15 +49,20 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
         float value = be.animation.getValue(partialTicks);
         float value2 = Mth.clamp(value * 10, 0, 1);
 
-        VertexConsumer vb = buffer.getBuffer(RenderType.cutoutMipped());
-        Vec3 offset = Vec3.atLowerCornerOf(movementDirection.getNormal())
-                .scale(value * value * 13 / 16f)
-                .add(Vec3.atLowerCornerOf(facing.getNormal())
-                        .scale(value2 * 1 / 32f));
+        // Tinted glass needs blending, cutout would drop its pixels or draw them fully opaque (black).
+        // Not RenderType.translucent(): with Fabulous graphics that one draws into the translucent target,
+        // which Minecraft clears right after block entities are drawn, so the door would be invisible.
+        // translucentMovingBlock is what vanilla uses for moving glass on pistons, it works in every mode.
+        RenderType renderType = ((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass()
+                ? RenderType.translucentMovingBlock() : RenderType.cutoutMipped();
+        VertexConsumer vb = buffer.getBuffer(renderType);
+        // plain numbers instead of Vec3s, this runs every frame for every door on a visible train
+        float slide = value * value * 13 / 16f;
+        float push = value2 / 32f;
 
         if (((TrainSlidingDoorBlock) blockState.getBlock()).isFoldingDoor()) {
-            Couple<PartialModel> partials =
-                    ModPartialModels.FOLDING_DOORS.get(BuiltInRegistries.BLOCK.getKey(blockState.getBlock()));
+            Couple<PartialModel> partials = FOLDING_PARTIALS.computeIfAbsent(blockState.getBlock(),
+                    block -> ModPartialModels.FOLDING_DOORS.get(BuiltInRegistries.BLOCK.getKey(block)));
 
             boolean flip = blockState.getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT;
             for (boolean left : Iterate.trueAndFalse) {
@@ -59,8 +70,7 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
                 float f = flip ? -1 : 1;
 
                 partial.translate(0, -1 / 512f, 0)
-                        .translate(Vec3.atLowerCornerOf(facing.getNormal())
-                                .scale(value2 * 1 / 32f));
+                        .translate(facing.getStepX() * push, 0, facing.getStepZ() * push);
                 partial.rotateCentered(
                         Mth.DEG_TO_RAD * AngleHelper.horizontalAngle(facing.getClockWise()), Direction.UP);
 
@@ -91,9 +101,9 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
             CachedBuffers.block(blockState.setValue(DoorBlock.OPEN, false)
                             .setValue(DoorBlock.HALF, half))
                     .translate(0, half == DoubleBlockHalf.UPPER ? 1 - 1 / 512f : 0, 0)
-                    .translate(offset)
+                    .translate(movementDirection.getStepX() * slide + facing.getStepX() * push, 0,
+                            movementDirection.getStepZ() * slide + facing.getStepZ() * push)
                     .light(currentLight)
-                    .disableDiffuse()
                     .renderInto(ms, vb);
         }
 
