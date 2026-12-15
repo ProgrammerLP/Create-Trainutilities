@@ -3,5 +3,7 @@
   "icon": "trainutilities:textures/item/door_rrx.png",
   "open": "trainutilities:door_rrx_open",
   "close": "trainutilities:door_rrx_close",
+  "warning": "trainutilities:door_rrx_warning",
+  "close_duration": 55,
   "sort": 4
 }

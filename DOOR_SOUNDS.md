@@ -227,7 +227,7 @@ These come with Create: Train Doors. Their files are in `assets/trainutilities/s
 | `trainutilities:none` | no sound | – | – | – |
 | `trainutilities:ice` | DB ICE door sound | 1.96 s | 2.98 s | 2.55 s |
 | `trainutilities:ic2` | DB IC2 door sound | 2.23 s | 2.03 s | – |
-| `trainutilities:rrx` | Desiro HC door sound | 2.14 s | 2.04 s | – |
+| `trainutilities:rrx` | Desiro HC door sound | 3.00 s | 3.27 s (animation fixed to 2.75 s) | 2.44 s |
 | `trainutilities:flirt` | Stadler Flirt door sound | 2.19 s | 2.94 s | 2.95 s |
 | `trainutilities:sw_nyc` | NYC subway door sound | 2.09 s | 2.20 s | – |
 | `trainutilities:pkp_ic` | PKP IC door sound | 2.22 s | 2.15 s | 2.00 s |
