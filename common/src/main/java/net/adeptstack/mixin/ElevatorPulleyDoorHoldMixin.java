@@ -58,7 +58,8 @@ public abstract class ElevatorPulleyDoorHoldMixin {
             return;
 
         // getMovementSpeed runs several times per tick, a hold that was interrupted starts over
-        if (now - trainutilities$lastHold > 1)
+        // (the first hold after loading has no last hold, now - Long.MIN_VALUE would overflow)
+        if (trainutilities$lastHold == Long.MIN_VALUE || now - trainutilities$lastHold > 1)
             trainutilities$holdStart = now;
         trainutilities$lastHold = now;
         // failsafe, so a stuck door can never keep an elevator in place forever
