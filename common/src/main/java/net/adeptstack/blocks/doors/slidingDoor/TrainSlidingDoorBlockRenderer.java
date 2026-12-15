@@ -12,6 +12,7 @@ import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -50,11 +51,13 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
         float value2 = Mth.clamp(value * 10, 0, 1);
 
         // Tinted glass needs blending, cutout would drop its pixels or draw them fully opaque (black).
-        // Not RenderType.translucent(): with Fabulous graphics that one draws into the translucent target,
-        // which Minecraft clears right after block entities are drawn, so the door would be invisible.
-        // translucentMovingBlock is what vanilla uses for moving glass on pistons, it works in every mode.
-        RenderType renderType = ((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass()
-                ? RenderType.translucentMovingBlock() : RenderType.cutoutMipped();
+        // - Fabulous: not RenderType.translucent(), that one draws into the translucent target, which Minecraft
+        //   clears right after block entities are drawn, so the door would be invisible. translucentMovingBlock
+        //   (vanilla's moving glass on pistons) works there.
+        // - Fast and Fancy: not translucentMovingBlock, its buffer is drawn before the translucent blocks of the
+        //   world and the glass hid water and ice behind it. translucent() is drawn after them.
+        RenderType renderType = !((TrainSlidingDoorBlock) blockState.getBlock()).hasTintedGlass() ? RenderType.cutoutMipped()
+                : Minecraft.useShaderTransparency() ? RenderType.translucentMovingBlock() : RenderType.translucent();
         VertexConsumer vb = buffer.getBuffer(renderType);
         // plain numbers instead of Vec3s, this runs every frame for every door on a visible train
         float slide = value * value * 13 / 16f;
