@@ -12,7 +12,9 @@ import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import net.adeptstack.client.TintedDoorBuffer;
+import net.adeptstack.client.TintedDoorModels;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -97,14 +99,17 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
             return;
         }
 
+        // with Flywheel, the visual draws everything but the glass of tinted doors, see TrainSlidingDoorVisual
+        boolean glassOnly = tinted && VisualizationManager.supportsVisualization(Minecraft.getInstance().level);
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
             int currentLight = light;
             if (half == DoubleBlockHalf.UPPER && be.getLevel() != null) {
                 currentLight = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
             }
 
-            CachedBuffers.block(blockState.setValue(DoorBlock.OPEN, false)
-                            .setValue(DoorBlock.HALF, half))
+            BlockState halfState = blockState.setValue(DoorBlock.OPEN, false)
+                    .setValue(DoorBlock.HALF, half);
+            (glassOnly ? TintedDoorModels.glass(halfState) : CachedBuffers.block(halfState))
                     .translate(0, half == DoubleBlockHalf.UPPER ? 1 - 1 / 512f : 0, 0)
                     .translate(movementDirection.getStepX() * slide + facing.getStepX() * push, 0,
                             movementDirection.getStepZ() * slide + facing.getStepZ() * push)

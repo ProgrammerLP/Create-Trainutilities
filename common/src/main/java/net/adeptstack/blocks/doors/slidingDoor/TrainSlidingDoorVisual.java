@@ -13,6 +13,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual;
 import dev.engine_room.flywheel.lib.util.RendererReloadCache;
 import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
+import net.adeptstack.client.TintedDoorModels;
 import net.adeptstack.registry.ModPartialModels;
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.math.AngleHelper;
@@ -46,9 +47,9 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
                     .build());
 
     /**
-     * Doors with tinted glass are left to the renderer. Flywheel draws before the translucent blocks of the world
-     * and writes the depth of the glass, so water, ice and other translucent things behind it disappeared. The
-     * renderer draws after them.
+     * Doors with tinted glass also need the renderer: Flywheel draws before the translucent blocks of the world, and
+     * glass drawn there hid water, ice and other translucent things behind it. This visual draws everything but the
+     * glass, the renderer only the glass (see TintedDoorModels). Tinted folding doors are left to the renderer.
      */
     public static boolean renderedNormally(TrainSlidingDoorBlockEntity door) {
         return door.getBlockState().getBlock() instanceof TrainSlidingDoorBlock block && block.hasTintedGlass();
@@ -79,7 +80,15 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
         TrainSlidingDoorBlock block = (TrainSlidingDoorBlock) blockState.getBlock();
         Couple<PartialModel> leaves = block.isFoldingDoor()
                 ? ModPartialModels.FOLDING_DOORS.get(BuiltInRegistries.BLOCK.getKey(block)) : null;
-        if (block.hasTintedGlass()) {
+        if (block.hasTintedGlass() && leaves == null) {
+            // the glass is drawn by the renderer, see renderedNormally
+            lower = instancerProvider().instancer(InstanceTypes.TRANSFORMED,
+                    TintedDoorModels.frame(state.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER))).createInstance();
+            upper = instancerProvider().instancer(InstanceTypes.TRANSFORMED,
+                    TintedDoorModels.frame(state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER))).createInstance();
+            leftLeaf = null;
+            rightLeaf = null;
+        } else if (block.hasTintedGlass()) {
             // drawn by the renderer, see renderedNormally
             lower = null;
             upper = null;
