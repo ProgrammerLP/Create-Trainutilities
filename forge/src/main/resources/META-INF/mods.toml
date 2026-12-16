@@ -38,7 +38,7 @@ side = "BOTH"
 [[dependencies.trainutilities]]
 modId="create"
 mandatory=true
-versionRange="[0.5.1.f,]"
+versionRange="[6.0.7,)"
 ordering="NONE"
 side="BOTH"
 
