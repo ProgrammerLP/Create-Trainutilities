@@ -1,0 +1,192 @@
+// Uploads the finished jars to Modrinth and CurseForge. How to use it: RELEASING.md
+// This file is the same on every branch, all mod specific values are in gradle.properties.
+// Without -Prelease=true everything is a dry run and nothing is uploaded.
+
+import groovy.json.JsonSlurper
+
+def isRelease = providers.gradleProperty('release').getOrElse('false') == 'true'
+
+def modVersion = project.property('mod_version').toString().trim()      // 4.0.0-beta.1-C6
+def baseVersion = modVersion.replaceFirst(/-C\d+$/, '')                  // 4.0.0-beta.1, the same on every branch
+def createSuffix = modVersion.substring(baseVersion.length()).replaceFirst(/^-/, '')    // C6, or empty
+def mcVersion = project.property('minecraft_version').toString().trim()
+def modName = project.property('publish_name').toString().trim()
+def releaseBranch = project.property('publish_branch').toString().trim()
+def asList = { value -> value.toString().split(',').collect { it.trim() }.findAll { it } }
+
+def loaders = asList(project.property('publish_loaders'))
+def loaderNames = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge']
+// Loaders shown on the platforms, e.g. the 1.20.1 Forge jar is also listed for NeoForge.
+def loaderTags = loaders.collectEntries { [it, asList(project.findProperty("publish_tags_$it") ?: it)] }
+
+// Tokens belong in <user home>/.gradle/gradle.properties or in environment variables, never in the repo.
+def modrinthToken = providers.gradleProperty('modrinthToken').orElse(providers.environmentVariable('MODRINTH_TOKEN'))
+def curseforgeToken = providers.gradleProperty('curseforgeToken').orElse(providers.environmentVariable('CURSEFORGE_TOKEN'))
+
+def git = { String... arguments ->
+    providers.exec {
+        workingDir = rootDir
+        commandLine(['git'] + arguments.toList())
+    }.standardOutput.asText.get().trim()
+}
+
+// The changelog is the part of CHANGELOG.md below "# <version>", up to the next version.
+def changelogFile = file(providers.gradleProperty('changelogFile').getOrElse('CHANGELOG.md'))
+def readChangelog = {
+    if (!changelogFile.isFile()) {
+        throw new GradleException("Changelog not found: $changelogFile")
+    }
+    def lines = changelogFile.getText('UTF-8').replace('﻿', '').readLines()
+    def start = lines.findIndexOf { it.trim() == "# $baseVersion".toString() }
+    if (start < 0) {
+        throw new GradleException("$changelogFile.name has no section '# $baseVersion'")
+    }
+    def section = lines.drop(start + 1).takeWhile { !it.startsWith('# ') }.join('\n').trim()
+    if (section.isEmpty()) {
+        throw new GradleException("The section '# $baseVersion' in $changelogFile.name is empty")
+    }
+    return section
+}
+
+publishMods {
+    dryRun = !isRelease
+    version = modVersion
+    // beta and alpha versions are uploaded as such
+    type = baseVersion.contains('alpha') ? ALPHA : baseVersion.contains('beta') ? BETA : STABLE
+    changelog = providers.provider { readChangelog() }
+    // A failed upload may still have arrived. Don't repeat it automatically, that could create duplicates.
+    maxRetries = 1
+
+    loaders.each { loader ->
+        def jarFile = layout.file(providers.provider {
+            project(":$loader").tasks.named('remapJar').get().archiveFile.get().asFile
+        })
+        def dependencies = asList(project.property("publish_requires_$loader"))
+        // only on Modrinth, the optional mods are not all on CurseForge
+        def optionalDependencies = asList(project.findProperty("publish_optional_$loader") ?: '')
+
+        modrinth("modrinth${loader.capitalize()}") {
+            accessToken = modrinthToken
+            projectId = project.property('modrinth_id').toString().trim()
+            file = jarFile
+            displayName = "$modName $modVersion".toString()
+            modLoaders = loaderTags[loader]
+            minecraftVersions = [mcVersion]
+            dependencies.each { requires(it) }
+            optionalDependencies.each { optional(it) }
+        }
+
+        curseforge("curseforge${loader.capitalize()}") {
+            accessToken = curseforgeToken
+            projectId = project.property('curseforge_id').toString().trim()
+            file = jarFile
+            // e.g. "4.0.0-beta.1 | C6 | Forge | 1.20.1" and "4.0.0-beta.1 | NeoForge | 1.21.1"
+            displayName = ([baseVersion, createSuffix, loaderNames[loader], mcVersion].findAll { it }).join(' | ')
+            modLoaders = loaderTags[loader]
+            minecraftVersions = [mcVersion]
+            client = true
+            server = true
+            dependencies.each { requires(it) }
+        }
+    }
+}
+
+def uploads = ['Modrinth', 'Curseforge'].collectMany { platform ->
+    loaders.collect { [task: "publish$platform${it.capitalize()}".toString(), platform: platform, loader: it] }
+}
+
+// Every finished upload leaves a receipt with its commit. If a release stops halfway, running it
+// again only uploads what is missing.
+def receiptOf = { String taskName -> new File(rootDir, ".gradle/published/$modVersion/${taskName}.txt") }
+
+def checkRelease = tasks.register('checkRelease') {
+    group = 'publishing'
+    description = 'Checks version, changelog, git state and tokens before anything is uploaded.'
+    doLast {
+        def errors = []      // always stop
+        def blockers = []    // only stop a real release, a dry run just shows them
+
+        try {
+            readChangelog()
+        } catch (GradleException e) {
+            errors << e.message
+        }
+
+        def localProperties = new Properties()
+        new File(rootDir, 'gradle.properties').withInputStream { localProperties.load(it) }
+        if (['modrinthToken', 'curseforgeToken'].any { localProperties.containsKey(it) }) {
+            errors << 'There is a token in the gradle.properties of this project. Move it to ' +
+                    '<user home>/.gradle/gradle.properties and replace it if it was ever committed.'
+        }
+
+        def commit = git('rev-parse', 'HEAD')
+        def branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+        if (branch != releaseBranch) {
+            blockers << "The current branch is '$branch', releases are made from '$releaseBranch'"
+        }
+        if (!git('status', '--porcelain').isEmpty()) {
+            blockers << 'There are uncommitted changes'
+        }
+        if (!modrinthToken.getOrElse('').trim()) {
+            blockers << 'modrinthToken is not set'
+        }
+        if (!curseforgeToken.getOrElse('').trim()) {
+            blockers << 'curseforgeToken is not set'
+        }
+
+        def finished = uploads.findAll { receiptOf(it.task).isFile() }
+        if (finished.any { receiptOf(it.task).getText('UTF-8').trim() != commit }) {
+            errors << "Part of $modVersion was already uploaded from a different commit. Use a new version."
+        }
+
+        // A version that is online but was not uploaded by this (interrupted) release means
+        // that mod_version was not increased.
+        def endpoint = publishMods.platforms.named("modrinth${loaders.first().capitalize()}").get().apiEndpoint.get()
+        def projectId = project.property('modrinth_id').toString().trim()
+        try {
+            def connection = new URL("$endpoint/project/$projectId/version").openConnection()
+            connection.setRequestProperty('User-Agent', "ProgrammerLP/$projectId release check")
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 15_000
+            def online = connection.inputStream.withCloseable { new JsonSlurper().parse(it, 'UTF-8') }
+            uploads.findAll { it.platform == 'Modrinth' && !finished.contains(it) }.each { upload ->
+                def tags = loaderTags[upload.loader]
+                if (online.any { it.version_number == modVersion && it.loaders.any { tag -> tags.contains(tag) } }) {
+                    errors << "$modVersion for ${loaderNames[upload.loader]} is already on Modrinth. Increase mod_version."
+                }
+            }
+        } catch (IOException e) {
+            errors << "Could not check the published versions on Modrinth: $e"
+        }
+
+        blockers.each { logger.warn("Blocks a real release: $it") }
+        if (isRelease) {
+            errors.addAll(blockers)
+        }
+        if (!errors.isEmpty()) {
+            throw new GradleException('Release check failed, nothing was uploaded by this run:\n - ' + errors.join('\n - '))
+        }
+        logger.lifecycle("Release check passed: $modName $modVersion for " +
+                "${loaders.collect { loaderNames[it] }.join(' and ')} $mcVersion")
+    }
+}
+
+uploads.eachWithIndex { upload, index ->
+    def receipt = receiptOf(upload.task)
+    tasks.named(upload.task) {
+        // Build all jars before the first upload, then upload one after another.
+        dependsOn(checkRelease)
+        dependsOn(loaders.collect { ":$it:build".toString() })
+        if (index > 0) {
+            mustRunAfter(uploads[index - 1].task)
+        }
+        outputs.upToDateWhen { false }
+        onlyIf('was not uploaded before') { !isRelease || !receipt.isFile() }
+        doLast {
+            if (isRelease) {
+                receipt.parentFile.mkdirs()
+                receipt.setText(git('rev-parse', 'HEAD'), 'UTF-8')
+            }
+        }
+    }
+}
