@@ -1,8 +1,10 @@
 package net.adeptstack.behaviour.slidingDoor;
 
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.behaviour.SimpleBlockMovingInteraction;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
+import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
 import net.adeptstack.compat.SteamNRailsCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +19,24 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class TrainSlidingDoorMovingInteraction extends SimpleBlockMovingInteraction {
+
+    @Override
+    public boolean handlePlayerInteraction(Player player, InteractionHand activeHand, BlockPos localPos,
+                                           AbstractContraptionEntity contraptionEntity) {
+        Contraption contraption = contraptionEntity.getContraption();
+        StructureTemplate.StructureBlockInfo info = contraption.getBlocks()
+                .get(localPos);
+        // closing a train door by hand: it may warn first, which only the server knows
+        if (player != null && info != null && info.state().getBlock() instanceof TrainSlidingDoorBlock
+                && TrainSlidingDoorBlockEntity.isOpen(info.state())
+                && !isLockedForPlayer(player, contraption, localPos, info.state())) {
+            if (contraptionEntity.level().isClientSide())
+                return true; // passes the click on to the server
+            if (TrainSlidingDoorMovementBehaviour.holdForHandWarning(contraption, localPos))
+                return true;
+        }
+        return super.handlePlayerInteraction(player, activeHand, localPos, contraptionEntity);
+    }
 
     @Override
     protected BlockState handle(Player player, Contraption contraption, BlockPos pos, BlockState currentState) {
