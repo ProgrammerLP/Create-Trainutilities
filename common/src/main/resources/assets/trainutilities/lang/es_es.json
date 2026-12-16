@@ -234,13 +234,13 @@
   "sound.trainutilities.door_1996_stock_close": "Puerta 1996 Stock se cierra",
 
   "advancement.trainutilities.doors": "¿Esto es REALIDAD?",
-  "advancement.trainutilities.doors.description": "Recibe una de las nuevas puertas de Create: Train Doors",
+  "advancement.trainutilities.doors.description": "Recibe una de las nuevas puertas de Create Train Doors",
   "advancement.trainutilities.incomplete_prototype_doors": "¡Un primer borrador!",
   "advancement.trainutilities.incomplete_prototype_doors.description": "Chirría y se atasca.",
   "advancement.trainutilities.door_ingrediants": "Almacén de componentes",
   "advancement.trainutilities.door_ingrediants.description": "Posee al menos un componente básico de puerta",
 
-  "itemGroup.trainutilities.doors_tab": "Create: Train Doors",
+  "itemGroup.trainutilities.doors_tab": "Create Train Doors",
 
 
   "gui.trainutilities.tooltip.default_sound": "sonido de puerta predeterminado",

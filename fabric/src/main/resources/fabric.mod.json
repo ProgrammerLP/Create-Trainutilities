@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "trainutilities",
   "version": "${version}",
-  "name": "Create: Train Doors",
+  "name": "Create Train Doors",
   "description": "Adds train sliding doors with realistic opening, closing and warning sounds, and building blocks for trains.",
   "authors": [
     "Adeptstack"

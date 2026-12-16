@@ -6,7 +6,7 @@ license = "AGPL-3"
 [[mods]]
 modId = "trainutilities"
 version = "${version}"
-displayName = "Create: Train Doors"
+displayName = "Create Train Doors"
 displayURL = "https://adeptstack.net/products/create-train-doors"
 authors = "Adeptstack"
 description = '''

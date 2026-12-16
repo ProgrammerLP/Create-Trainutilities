@@ -1,6 +1,6 @@
 <img style="border-radius: 15px;" width="100%" src="https://cdn.modrinth.com/data/cached_images/a635c36ba47a58fc5de5b3e084aa9e25c1871f0c_0.webp">
 
-# Create: Train Doors
+# Create Train Doors
 
 Adds train sliding doors with realistic opening, closing and warning sounds, and building blocks for trains.
 
