@@ -1,10 +1,13 @@
 # 4.0.0-beta.1
 This is a beta, please back up your world before updating.
 
+- The platform blocks and noise walls were removed and disappear from existing worlds. If you use them, also install Create: Station Essentials, which has them.
+- The API for addons may still change during the beta.
+
 ## New Features
 - Every door has its own opening and closing sound, chosen in a new settings screen (sneak and right click a door).
 - The door animation takes exactly as long as its sound.
-- Doors beep before they close, on trains, elevators and placed doors, and this can be turned off per door.
+- Doors beep before they close, on trains, elevators and placed doors, also when closed by hand, and this can be turned off per door.
 - Trains and elevators wait until all their doors are closed before they leave.
 - Door settings can be copied to other doors with Create's clipboard.
 - Resource packs can add their own door sounds, see DOOR_SOUNDS.md on GitHub.
