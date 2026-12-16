@@ -17,3 +17,6 @@ classes/
 .vscode
 .settings
 *.launch
+
+# local MCP server config
+.mcp.json
