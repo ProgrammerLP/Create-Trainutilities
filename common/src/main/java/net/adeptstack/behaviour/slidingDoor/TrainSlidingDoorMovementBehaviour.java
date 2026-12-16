@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
+import org.apache.commons.lang3.tuple.MutablePair;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
@@ -52,6 +53,8 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
     private static final String WARNING_TICKS = "WarningTicks";
     /** Set once the warning is over, the door may close then. */
     private static final String WARNED = "Warned";
+    /** Remaining ticks of the warning of a door a player closed by hand, it closes once they are over. */
+    private static final String HAND_WARNING_TICKS = "HandWarningTicks";
     /** Players this close to a door hear its warning, squared. Sounds at full volume carry 16 blocks. */
     private static final double WARNING_RANGE_SQR = 32 * 32;
 
@@ -75,7 +78,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
             if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
                 return;
             boolean shouldOpen = shouldOpen(context);
-            if (!tickWarning(context, state, open)) {
+            if (!tickHandWarning(context, open) && !tickWarning(context, state, open)) {
                 tickOpen(context, open, shouldOpen);
                 tickAutoClose(context, open, shouldOpen);
             }
@@ -145,8 +148,112 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
         return true;
     }
 
+    /**
+     * A player closes a train door by hand: like a placed door it warns first, if its closing sound comes with a
+     * warning, and closes once the warning is over. Clicking again during the warning closes it right away. The
+     * other door of a double door warns and closes along. Server only.
+     *
+     * @return true if the door stays open for its warning, false if it may close right away
+     */
+    public static boolean holdForHandWarning(Contraption contraption, BlockPos pos) {
+        StructureTemplate.StructureBlockInfo info = contraption.getBlocks()
+                .get(pos);
+        if (info == null || !(info.state().getBlock() instanceof TrainSlidingDoorBlock))
+            return false;
+        BlockPos lowerPos = info.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+        StructureTemplate.StructureBlockInfo lowerInfo = contraption.getBlocks()
+                .get(lowerPos);
+        MutablePair<StructureTemplate.StructureBlockInfo, MovementContext> actor = contraption.getActorAt(lowerPos);
+        if (lowerInfo == null || actor == null || !TrainSlidingDoorBlockEntity.isOpen(lowerInfo.state()))
+            return false;
+        MovementContext context = actor.right;
+        BlockState state = lowerInfo.state();
+        MovementContext partner = getDoubleDoorPartner(contraption, lowerPos, state);
+
+        if (context.data.contains(HAND_WARNING_TICKS)) {
+            // clicked again during the warning
+            stopHandWarning(context, state);
+            if (partner != null)
+                stopHandWarning(partner, partner.contraption.getBlocks().get(partner.localPos).state());
+            return false;
+        }
+        // already warning because the train departs, clicking closes it right away as before
+        if (context.data.contains(WARNING_TICKS))
+            return false;
+
+        int ticks = DoorSettings.readOrDefault(context.blockEntityData, TrainSlidingDoorBlock.getDefaultSettings(state))
+                .warningTicks();
+        if (ticks <= 0)
+            return false;
+        startHandWarning(context, state, ticks);
+        if (partner != null) {
+            StructureTemplate.StructureBlockInfo partnerInfo = contraption.getBlocks()
+                    .get(partner.localPos);
+            if (partnerInfo != null && TrainSlidingDoorBlockEntity.isOpen(partnerInfo.state()))
+                startHandWarning(partner, partnerInfo.state(), ticks);
+        }
+        return true;
+    }
+
+    private static void startHandWarning(MovementContext context, BlockState state, int ticks) {
+        context.data.putInt(HAND_WARNING_TICKS, ticks);
+        sendWarning(context, state, true);
+    }
+
+    private static void stopHandWarning(MovementContext context, BlockState state) {
+        if (!context.data.contains(HAND_WARNING_TICKS))
+            return;
+        context.data.remove(HAND_WARNING_TICKS);
+        sendWarning(context, state, false);
+    }
+
+    /** @return the movement context of the other door of a double door, or null if the door is a single one */
+    @Nullable
+    private static MovementContext getDoubleDoorPartner(Contraption contraption, BlockPos lowerPos, BlockState state) {
+        DoorHingeSide hinge = state.getValue(TrainSlidingDoorBlock.HINGE);
+        Direction facing = state.getValue(TrainSlidingDoorBlock.FACING);
+        BlockPos doublePos = lowerPos.relative(hinge == DoorHingeSide.LEFT ? facing.getClockWise() : facing.getCounterClockWise());
+        StructureTemplate.StructureBlockInfo doubleInfo = contraption.getBlocks()
+                .get(doublePos);
+        // not Create's isDoubleDoor, that one wants the doors in opposite open states
+        BlockState other = doubleInfo == null ? null : doubleInfo.state();
+        if (other == null || !(other.getBlock() instanceof TrainSlidingDoorBlock) || other.getValue(TrainSlidingDoorBlock.HINGE) == hinge
+                || other.getValue(TrainSlidingDoorBlock.FACING) != facing || other.getValue(DoorBlock.HALF) != state.getValue(DoorBlock.HALF))
+            return null;
+        MutablePair<StructureTemplate.StructureBlockInfo, MovementContext> actor = contraption.getActorAt(doublePos);
+        return actor == null ? null : actor.right;
+    }
+
+    /**
+     * Counts down the warning of a door a player closed by hand, see {@link #holdForHandWarning}, and closes the
+     * door once it is over.
+     *
+     * @return whether the door has to stay open this tick, or was just closed
+     */
+    private boolean tickHandWarning(MovementContext context, boolean open) {
+        CompoundTag data = context.data;
+        if (!data.contains(HAND_WARNING_TICKS))
+            return false;
+        if (!open) {
+            // closed some other way in the meantime
+            data.remove(HAND_WARNING_TICKS);
+            return false;
+        }
+        int ticks = data.getInt(HAND_WARNING_TICKS);
+        if (ticks > 0) {
+            data.putInt(HAND_WARNING_TICKS, ticks - 1);
+            return true;
+        }
+        data.remove(HAND_WARNING_TICKS);
+        StructureTemplate.StructureBlockInfo info = context.contraption.getBlocks()
+                .get(context.localPos);
+        if (info != null && info.state().hasProperty(DoorBlock.OPEN))
+            closeDoor(context.localPos, context.contraption, info);
+        return true;
+    }
+
     /** Tells nearby players to start or stop the warning sound. Only one door of a double door plays it. */
-    private void sendWarning(MovementContext context, BlockState state, boolean start) {
+    private static void sendWarning(MovementContext context, BlockState state, boolean start) {
         if (!(context.world instanceof ServerLevel level) || context.position == null || !shouldPlaySound(context, state))
             return;
         List<ServerPlayer> players = level.getPlayers(player -> player.distanceToSqr(context.position) < WARNING_RANGE_SQR);
@@ -161,7 +268,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
     }
 
     /** Only one door of a double door plays the sound. */
-    private boolean shouldPlaySound(MovementContext context, BlockState state) {
+    private static boolean shouldPlaySound(MovementContext context, BlockState state) {
         DoorHingeSide hinge = state.getValue(TrainSlidingDoorBlock.HINGE);
         return hinge == DoorHingeSide.RIGHT
                 || !TrainSlidingDoorBlock.isDoubleDoor(hinge, context.localPos, state.getValue(TrainSlidingDoorBlock.FACING), context);
@@ -233,7 +340,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
         data.putBoolean(OPEN, false);
     }
 
-    private void closeDoor(BlockPos pos, Contraption contraption, StructureTemplate.StructureBlockInfo info) {
+    private static void closeDoor(BlockPos pos, Contraption contraption, StructureTemplate.StructureBlockInfo info) {
         BlockState newState = info.state().setValue(DoorBlock.OPEN, false);
         contraption.entity.setBlock(pos, new StructureTemplate.StructureBlockInfo(info.pos(), newState, info.nbt()));
 
