@@ -14,7 +14,7 @@ This is a beta, please back up your world before updating.
 - 1.21.1: Platform screen doors right in front of a stopping train door open and close with it.
 
 ## Changes
-- The mod is now called Create: Train Doors, the mod id stays the same so worlds keep working.
+- The mod is now called Create Train Doors, the mod id stays the same so worlds keep working.
 - Existing doors start with the default sound of their door type.
 - The platform blocks and noise walls were removed, they live on in Create: Station Essentials.
 - Both creative tabs were merged into one.

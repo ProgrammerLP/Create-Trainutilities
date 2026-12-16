@@ -3,7 +3,7 @@
 Every train door has an **opening sound** and a **closing sound**. Players pick them in the door settings screen
 (sneak and right click a placed door), or copy them from one door to others with Create's clipboard.
 
-Door sounds are defined in small JSON files. They come with Create: Train Doors, and **resource packs can add their
+Door sounds are defined in small JSON files. They come with Create Train Doors, and **resource packs can add their
 own** next to them, without any code. Mods can ship them the same way (see [ADDONS.md](ADDONS.md)).
 
 The door animation always takes as long as its sound plays: picking a sound also sets how long the door takes to
@@ -219,7 +219,7 @@ use the door type's built-in default durations, which are fixed numbers and do n
 
 ## Built-in sounds
 
-These come with Create: Train Doors. Their files are in `assets/trainutilities/sounds/`.
+These come with Create Train Doors. Their files are in `assets/trainutilities/sounds/`.
 
 | Key | Name | Opening | Closing | Warning |
 | --- | --- | --- | --- | --- |

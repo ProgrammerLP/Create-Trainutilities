@@ -1,6 +1,6 @@
 # Adding doors with an addon
 
-Create: Train Doors (mod id `trainutilities`) has a Java API for addons that add their own train doors.
+Create Train Doors (mod id `trainutilities`) has a Java API for addons that add their own train doors.
 A door registered through it is a full train door, exactly like the built-in ones:
 
 - opens and closes at stations and elevators, controlled by the station's door controls
@@ -14,7 +14,7 @@ Sounds are not code: they are JSON definitions in your assets, explained in [DOO
 The same files work in resource packs.
 
 - [Requirements](#requirements)
-- [Depending on Create: Train Doors](#depending-on-create-train-doors)
+- [Depending on Create Train Doors](#depending-on-create-train-doors)
 - [Registering a door](#registering-a-door)
 - [Builder reference](#builder-reference)
 - [What the builder sets up](#what-the-builder-sets-up)
@@ -29,12 +29,12 @@ The same files work in resource packs.
 
 - Minecraft 1.21.1 with NeoForge
 - Create 6.0.10 or newer
-- Create: Train Doors 4 or newer
+- Create Train Doors 4 or newer
 - Your addon registers its content with Create's `CreateRegistrate`
 
-## Depending on Create: Train Doors
+## Depending on Create Train Doors
 
-Add the Create: Train Doors jar for your loader to your build like any other mod dependency, for example as a local
+Add the Create Train Doors jar for your loader to your build like any other mod dependency, for example as a local
 file with Loom:
 
 ```groovy
@@ -106,7 +106,7 @@ public class MyAddon {
 }
 ```
 
-It does not matter whether your mod is loaded before or after Create: Train Doors. Every train door registers itself
+It does not matter whether your mod is loaded before or after Create Train Doors. Every train door registers itself
 with the block entity it needs, in either order.
 
 ## Builder reference
@@ -138,7 +138,7 @@ You do not need to do any of this yourself:
   with metal block sounds (or the ones set with `sound(...)`), hardness 3, blast resistance 6, and no occlusion.
 - **Render layer**: cutout, or translucent with `tintedGlass()`.
 - **Block entities**: the lower half gets the door's block entity (animation, settings), the upper half a small
-  one that forwards clipboard actions to the lower half. Both are shared with Create: Train Doors.
+  one that forwards clipboard actions to the lower half. Both are shared with Create Train Doors.
 - **Contraption behaviour**: opening and closing on trains and elevators, and players opening the door by hand.
 - **Tags and loot, for datagen**: if your addon runs Registrate's datagen, it generates the door's tags
   (`minecraft:doors`, `minecraft:mineable/pickaxe`, `quark:non_double_door` and `trainutilities:doors` on the block;
@@ -321,7 +321,7 @@ The built-in folding doors (`door_industrial_iron`) are a good template. Their c
 
 ## Checklist
 
-- [ ] Create: Train Doors on the build classpath and declared as a dependency
+- [ ] Create Train Doors on the build classpath and declared as a dependency
 - [ ] door registered with `TrainDoorsAPI.slidingDoor(...)` in a class that is loaded during mod initialization
 - [ ] blockstate, the four block models and the item model
 - [ ] lang entry

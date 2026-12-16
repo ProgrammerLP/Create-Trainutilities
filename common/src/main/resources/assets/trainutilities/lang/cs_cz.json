@@ -213,7 +213,7 @@
   "advancement.trainutilities.incomplete_prototype_doors.description": "Vrže to a zasekává se to.",
   "advancement.trainutilities.door_ingrediants": "Sklad Komponentů",
   "advancement.trainutilities.door_ingrediants.description": "Získej alespoň jeden základní komponent pro dveře",
-  "itemGroup.trainutilities.doors_tab": "Create: Train Doors",
+  "itemGroup.trainutilities.doors_tab": "Create Train Doors",
   "gui.trainutilities.tooltip.default_sound": "Výchozí zvuk dveří",
   "sound.trainutilities.door_subway_open": "Dveře metra/tramvaje se otvírají",
   "sound.trainutilities.door_subway_close": "Dveře metra/tramvaje se zavírají",

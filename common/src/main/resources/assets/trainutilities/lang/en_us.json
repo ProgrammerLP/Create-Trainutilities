@@ -254,13 +254,13 @@
   "sound.trainutilities.door_1996_stock_warning": "1996 Stock door beeps",
 
   "advancement.trainutilities.doors": "Is this the REALITY?",
-  "advancement.trainutilities.doors.description": "Receive one of the new Create: Train Doors doors",
+  "advancement.trainutilities.doors.description": "Receive one of the new Create Train Doors doors",
   "advancement.trainutilities.incomplete_prototype_doors": "A first Draft!",
   "advancement.trainutilities.incomplete_prototype_doors.description": "It squeaks and jams.",
   "advancement.trainutilities.door_ingrediants": "Component Warehouse",
   "advancement.trainutilities.door_ingrediants.description": "Own at least one basic door component",
 
-  "itemGroup.trainutilities.doors_tab": "Create: Train Doors",
+  "itemGroup.trainutilities.doors_tab": "Create Train Doors",
 
 
   "gui.trainutilities.tooltip.default_sound": "default door sound",

@@ -234,13 +234,13 @@
   "sound.trainutilities.door_1996_stock_close": "La porte du 1996 Stock se ferme",
 
   "advancement.trainutilities.doors": "Est-ce cela la RÉALITÉ ?",
-  "advancement.trainutilities.doors.description": "Recevez l'une des nouvelles portes Create: Train Doors",
+  "advancement.trainutilities.doors.description": "Recevez l'une des nouvelles portes Create Train Doors",
   "advancement.trainutilities.incomplete_prototype_doors": "Une première ébauche !",
   "advancement.trainutilities.incomplete_prototype_doors.description": "Ça grince et ça se bloque.",
   "advancement.trainutilities.door_ingrediants": "Entrepôt de composants",
   "advancement.trainutilities.door_ingrediants.description": "Posséder au moins un composant de porte de base",
 
-  "itemGroup.trainutilities.doors_tab": "Create: Train Doors",
+  "itemGroup.trainutilities.doors_tab": "Create Train Doors",
 
 
   "gui.trainutilities.tooltip.default_sound": "Son de porte par défaut",

@@ -252,13 +252,13 @@
   "sound.trainutilities.door_1996_stock_warning": "1996 Stock Tür piept",
 
   "advancement.trainutilities.doors": "Ist das die REALITÄT?",
-  "advancement.trainutilities.doors.description": "Bekomme eine der neuen Create: Train Doors Türen",
+  "advancement.trainutilities.doors.description": "Bekomme eine der neuen Create Train Doors Türen",
   "advancement.trainutilities.incomplete_prototype_doors": "Ein erster Entwurf!",
   "advancement.trainutilities.incomplete_prototype_doors.description": "Sie quietscht und klemmt.",
   "advancement.trainutilities.door_ingrediants": "Komponentenlager",
   "advancement.trainutilities.door_ingrediants.description": "Besitze mindestens eine Basis Komponente für Türen",
 
-  "itemGroup.trainutilities.doors_tab": "Create: Train Doors",
+  "itemGroup.trainutilities.doors_tab": "Create Train Doors",
 
 
   "gui.trainutilities.tooltip.default_sound": "Standard Tür Sound",

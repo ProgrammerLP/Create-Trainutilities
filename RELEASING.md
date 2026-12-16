@@ -1,6 +1,6 @@
 # Release auf Modrinth und CurseForge
 
-`release.bat` baut alle drei JARs von Create: Train Doors (NeoForge 1.21.1, Forge und Fabric 1.20.1) und lädt sie direkt von deinem PC
+`release.bat` baut alle drei JARs von Create Train Doors (NeoForge 1.21.1, Forge und Fabric 1.20.1) und lädt sie direkt von deinem PC
 hoch. GitHub wird dafür nicht gebraucht.
 
 ## Einmalig: Tokens eintragen
