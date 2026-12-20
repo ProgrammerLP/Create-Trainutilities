@@ -3,6 +3,7 @@ package net.adeptstack.utils;
 import net.adeptstack.Main;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -129,6 +130,22 @@ public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSou
     public static DoorSettings readOrDefault(@Nullable CompoundTag blockEntityData, DoorSettings defaults) {
         DoorSettings settings = read(blockEntityData, defaults);
         return settings != null ? settings : defaults;
+    }
+
+    /** For packets. The durations are clamped when reading. */
+    public static DoorSettings read(FriendlyByteBuf buf) {
+        return new DoorSettings(buf.readResourceLocation(), buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt(),
+                buf.readBoolean(), buf.readVarInt(), buf.readBoolean());
+    }
+
+    public void write(FriendlyByteBuf buf) {
+        buf.writeResourceLocation(openSound);
+        buf.writeResourceLocation(closeSound);
+        buf.writeVarInt(openDuration);
+        buf.writeVarInt(closeDuration);
+        buf.writeBoolean(warning);
+        buf.writeVarInt(warningDuration);
+        buf.writeBoolean(autoClose);
     }
 
     private static int readDuration(CompoundTag tag, String key, int legacy, int fallback) {

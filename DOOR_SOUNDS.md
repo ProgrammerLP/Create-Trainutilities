@@ -1,7 +1,13 @@
 # Door sounds
 
 Every train door has an **opening sound** and a **closing sound**. Players pick them in the door settings screen
-(sneak and right click a placed door), or copy them from one door to others with Create's clipboard.
+(sneak and right click a door, placed or on a train or elevator), or copy them from one door to others with Create's clipboard.
+
+| | Placed door | Door on a train or elevator |
+| --- | --- | --- |
+| Open the settings | sneak + right click with a wrench or an empty hand | sneak + right click, doors in Steam 'n' Rails' special mode need a wrench |
+| Clipboard: copy | right click | right click |
+| Clipboard: paste | left click | left click |
 
 Door sounds are defined in small JSON files. They come with Create Train Doors, and **resource packs can add their
 own** next to them, without any code. Mods can ship them the same way (see [ADDONS.md](ADDONS.md)).

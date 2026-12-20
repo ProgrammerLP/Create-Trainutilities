@@ -208,7 +208,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
 
     /** @return the movement context of the other door of a double door, or null if the door is a single one */
     @Nullable
-    private static MovementContext getDoubleDoorPartner(Contraption contraption, BlockPos lowerPos, BlockState state) {
+    public static MovementContext getDoubleDoorPartner(Contraption contraption, BlockPos lowerPos, BlockState state) {
         DoorHingeSide hinge = state.getValue(TrainSlidingDoorBlock.HINGE);
         Direction facing = state.getValue(TrainSlidingDoorBlock.FACING);
         BlockPos doublePos = lowerPos.relative(hinge == DoorHingeSide.LEFT ? facing.getClockWise() : facing.getCounterClockWise());
