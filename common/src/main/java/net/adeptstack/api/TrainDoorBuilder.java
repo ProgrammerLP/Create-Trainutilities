@@ -8,6 +8,7 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import net.adeptstack.behaviour.slidingDoor.TrainSlidingDoorMovementBehaviour;
 import net.adeptstack.behaviour.slidingDoor.TrainSlidingDoorMovingInteraction;
+import net.adeptstack.blocks.doors.slidingDoor.TrainDoorType;
 import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlock;
 import net.adeptstack.registry.ModTags;
 import net.adeptstack.utils.DoorSettings;
@@ -38,7 +39,7 @@ public final class TrainDoorBuilder {
     private final CreateRegistrate registrate;
     private final String name;
     private DoorSettings defaultSettings = DoorSettings.FALLBACK;
-    private boolean folding;
+    private TrainDoorType doorType = TrainDoorType.SLIDING;
     private boolean tintedGlass;
     private MapColor color = MapColor.METAL;
     private SoundType soundType = SoundType.METAL;
@@ -78,7 +79,16 @@ public final class TrainDoorBuilder {
 
     /** A folding door instead of a sliding one. Its models have to be registered with {@link TrainDoorsAPI#registerFoldingDoorModels}. */
     public TrainDoorBuilder folding() {
-        this.folding = true;
+        this.doorType = TrainDoorType.FOLDING;
+        return this;
+    }
+
+    /**
+     * A door of two halves that slide apart from the middle, one to each side, instead of sliding as a whole. Its
+     * models have to be registered with {@link TrainDoorsAPI#registerSplitDoorModels}.
+     */
+    public TrainDoorBuilder split() {
+        this.doorType = TrainDoorType.SPLIT;
         return this;
     }
 
@@ -129,14 +139,14 @@ public final class TrainDoorBuilder {
 
     public BlockEntry<TrainSlidingDoorBlock> register() {
         DoorSettings settings = defaultSettings;
-        boolean fold = folding;
+        TrainDoorType type = doorType;
         boolean tinted = tintedGlass;
         MapColor mapColor = color;
         // DoorBlock takes the block sound from its BlockSetType, not from the block properties
         BlockSetType setType = blockSetType(soundType);
 
         BlockBuilder<TrainSlidingDoorBlock, CreateRegistrate> block = registrate
-                .block(name, properties -> new TrainSlidingDoorBlock(properties, setType, fold, tinted, settings))
+                .block(name, properties -> new TrainSlidingDoorBlock(properties, setType, type, tinted, settings))
                 // based on the oak door for villager AI
                 .initialProperties(() -> Blocks.OAK_DOOR)
                 .properties(properties -> properties.mapColor(mapColor))

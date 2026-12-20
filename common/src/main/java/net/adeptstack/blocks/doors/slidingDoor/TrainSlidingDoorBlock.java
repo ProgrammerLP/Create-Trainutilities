@@ -1,5 +1,6 @@
 package net.adeptstack.blocks.doors.slidingDoor;
 
+import com.simibubi.create.content.contraptions.ContraptionWorld;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import net.adeptstack.client.ClientWrapper;
@@ -25,21 +26,75 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class TrainSlidingDoorBlock extends SlidingDoorBlock {
 
+    /** How far each leaf of a split door slides, in blocks. Together they open as wide as a sliding door. */
+    private static final float SPLIT_SLIDE = 6.5f / 16;
+
+    // the two leaves of an open split door
+    private static final VoxelShape SPLIT_EAST = Shapes.or(Block.box(0, 0, -6.5, 3, 16, 1.5), Block.box(0, 0, 14.5, 3, 16, 22.5));
+    private static final VoxelShape SPLIT_WEST = Shapes.or(Block.box(13, 0, -6.5, 16, 16, 1.5), Block.box(13, 0, 14.5, 16, 16, 22.5));
+    private static final VoxelShape SPLIT_SOUTH = Shapes.or(Block.box(-6.5, 0, 0, 1.5, 16, 3), Block.box(14.5, 0, 0, 22.5, 16, 3));
+    private static final VoxelShape SPLIT_NORTH = Shapes.or(Block.box(-6.5, 0, 13, 1.5, 16, 16), Block.box(14.5, 0, 13, 22.5, 16, 16));
+
     /** Sounds and duration a door of this type starts with, until a player changes them. */
     private final DoorSettings defaultSettings;
+    private final TrainDoorType doorType;
     /** Semi transparent glass, has to be rendered translucent instead of cutout. */
     private final boolean tintedGlass;
 
-    public TrainSlidingDoorBlock(Properties properties, BlockSetType type, boolean isFolding, boolean tintedGlass, DoorSettings defaultSettings) {
-        super(properties, type, isFolding);
+    public TrainSlidingDoorBlock(Properties properties, BlockSetType type, TrainDoorType doorType, boolean tintedGlass, DoorSettings defaultSettings) {
+        super(properties, type, doorType == TrainDoorType.FOLDING);
+        this.doorType = doorType;
         this.tintedGlass = tintedGlass;
         this.defaultSettings = defaultSettings;
         // every door, ours and those of addons, has to be a valid block of the door block entity types
         DoorBlockEntityTypes.addDoor(this);
+    }
+
+    public TrainDoorType getDoorType() {
+        return doorType;
+    }
+
+    /** @return whether the moving door is drawn as two leaves with models of their own, see ModPartialModels */
+    public boolean hasLeaves() {
+        return doorType != TrainDoorType.SLIDING;
+    }
+
+    /** Create only knows the shapes of open sliding and folding doors. */
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        boolean closed = !state.getValue(OPEN) && (state.getValue(VISIBLE) || level instanceof ContraptionWorld);
+        // as part of a double door it opens like a sliding one, see getSplitLeafOffset
+        if (doorType != TrainDoorType.SPLIT || closed || isDoubleDoor(level, pos, state))
+            return super.getShape(state, level, pos, context);
+        return switch (state.getValue(FACING)) {
+            case SOUTH -> SPLIT_SOUTH;
+            case WEST -> SPLIT_WEST;
+            case NORTH -> SPLIT_NORTH;
+            default -> SPLIT_EAST;
+        };
+    }
+
+    /**
+     * Where a leaf of a split door is while the door moves, along the width of the door in blocks. The leaves slide
+     * apart from the middle. As part of a double door both slide to the side of the hinge instead: one of them would
+     * block the opening of the other door.
+     *
+     * @param level the level of the block entity, for contraptions their render level
+     * @param value progress of the animation, 0 closed to 1 open
+     */
+    static float getSplitLeafOffset(@Nullable BlockGetter level, BlockPos pos, BlockState state, boolean left, float value) {
+        float closed = left ? 0 : 1 / 2f;
+        float progress = value * value;
+        if (level != null && isDoubleDoor(level, pos, state))
+            return closed + progress * (state.getValue(HINGE) == DoorHingeSide.RIGHT ? 13 / 16f : -13 / 16f);
+        return closed + progress * (left ? -SPLIT_SLIDE : SPLIT_SLIDE);
     }
 
     public boolean hasTintedGlass() {
