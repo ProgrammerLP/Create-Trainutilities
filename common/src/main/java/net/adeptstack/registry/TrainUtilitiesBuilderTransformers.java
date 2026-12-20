@@ -137,6 +137,11 @@ public class TrainUtilitiesBuilderTransformers {
         return trainDoor(type, folds, colour).tintedGlass().register();
     }
 
+    /** Two halves that slide apart from the middle. Also needs its leaves in ModPartialModels, like a folding door. */
+    public static BlockEntry<TrainSlidingDoorBlock> SplitTrainDoor(String type, MapColor colour) {
+        return trainDoor(type, false, colour).split().register();
+    }
+
     /** Our own doors go through the same builder as the doors of addons. */
     private static TrainDoorBuilder trainDoor(String type, boolean folds, MapColor colour) {
         TrainDoorBuilder builder = TrainDoorsAPI.slidingDoor(REGISTRATE, "door_" + type)

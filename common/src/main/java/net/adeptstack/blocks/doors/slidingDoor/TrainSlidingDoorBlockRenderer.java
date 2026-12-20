@@ -32,8 +32,8 @@ import java.util.Map;
 
 public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<TrainSlidingDoorBlockEntity> {
 
-    /** Folding door partials per block, so the registry lookup does not happen every frame. */
-    private static final Map<Block, Couple<PartialModel>> FOLDING_PARTIALS = new IdentityHashMap<>();
+    /** Leaves of folding and split doors per block, so the registry lookup does not happen every frame. */
+    private static final Map<Block, Couple<PartialModel>> LEAVES = new IdentityHashMap<>();
 
     public TrainSlidingDoorBlockRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -67,9 +67,21 @@ public class TrainSlidingDoorBlockRenderer extends SafeBlockEntityRenderer<Train
         float slide = value * value * 13 / 16f;
         float push = value2 / 32f;
 
-        if (((TrainSlidingDoorBlock) blockState.getBlock()).isFoldingDoor()) {
-            Couple<PartialModel> partials = FOLDING_PARTIALS.computeIfAbsent(blockState.getBlock(),
-                    block -> ModPartialModels.FOLDING_DOORS.get(BuiltInRegistries.BLOCK.getKey(block)));
+        TrainSlidingDoorBlock door = (TrainSlidingDoorBlock) blockState.getBlock();
+        if (door.hasLeaves()) {
+            Couple<PartialModel> partials = LEAVES.computeIfAbsent(blockState.getBlock(),
+                    block -> ModPartialModels.DOOR_LEAVES.get(BuiltInRegistries.BLOCK.getKey(block)));
+
+            if (door.getDoorType() == TrainDoorType.SPLIT) {
+                for (boolean left : Iterate.trueAndFalse)
+                    CachedBuffers.partial(partials.get(left), blockState)
+                            .translate(facing.getStepX() * push, -1 / 512f, facing.getStepZ() * push)
+                            .rotateCentered(Mth.DEG_TO_RAD * AngleHelper.horizontalAngle(facing.getClockWise()), Direction.UP)
+                            .translate(0, 0, TrainSlidingDoorBlock.getSplitLeafOffset(be.getLevel(), be.getBlockPos(), blockState, left, value))
+                            .light(light)
+                            .renderInto(ms, vb);
+                return;
+            }
 
             boolean flip = blockState.getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT;
             for (boolean left : Iterate.trueAndFalse) {

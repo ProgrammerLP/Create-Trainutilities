@@ -36,6 +36,14 @@ public final class TrainDoorsAPI {
      * @param rightModel model of the right leaf
      */
     public static void registerFoldingDoorModels(ResourceLocation door, ResourceLocation leftModel, ResourceLocation rightModel) {
-        ModPartialModels.registerFoldingDoor(door, leftModel, rightModel);
+        ModPartialModels.registerLeaves(door, leftModel, rightModel);
+    }
+
+    /**
+     * Registers the models of a split door, see {@link TrainDoorBuilder#split}. The same kind of models as for a
+     * folding door, and just as early, see {@link #registerFoldingDoorModels}.
+     */
+    public static void registerSplitDoorModels(ResourceLocation door, ResourceLocation leftModel, ResourceLocation rightModel) {
+        ModPartialModels.registerLeaves(door, leftModel, rightModel);
     }
 }

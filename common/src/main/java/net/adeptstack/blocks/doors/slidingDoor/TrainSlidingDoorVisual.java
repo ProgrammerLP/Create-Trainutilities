@@ -55,12 +55,12 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
         return door.getBlockState().getBlock() instanceof TrainSlidingDoorBlock block && block.hasTintedGlass();
     }
 
-    /** Sliding doors: the closed block models of the lower and the upper half. Null for folding doors. */
+    /** Sliding doors: the closed block models of the lower and the upper half. Null for folding and split doors. */
     @Nullable
     private final TransformedInstance lower;
     @Nullable
     private final TransformedInstance upper;
-    /** Folding doors: the left and the right leaf. Null for sliding doors. */
+    /** Folding and split doors: the left and the right leaf. Null for sliding doors. */
     @Nullable
     private final TransformedInstance leftLeaf;
     @Nullable
@@ -78,8 +78,8 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
                 .setValue(TrainSlidingDoorBlock.VISIBLE, true);
 
         TrainSlidingDoorBlock block = (TrainSlidingDoorBlock) blockState.getBlock();
-        Couple<PartialModel> leaves = block.isFoldingDoor()
-                ? ModPartialModels.FOLDING_DOORS.get(BuiltInRegistries.BLOCK.getKey(block)) : null;
+        Couple<PartialModel> leaves = block.hasLeaves()
+                ? ModPartialModels.DOOR_LEAVES.get(BuiltInRegistries.BLOCK.getKey(block)) : null;
         if (block.hasTintedGlass() && leaves == null) {
             // the glass is drawn by the renderer, see renderedNormally
             lower = instancerProvider().instancer(InstanceTypes.TRANSFORMED,
@@ -142,6 +142,13 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
         float push = Mth.clamp(value * 10, 0, 1) / 32f;
 
         if (leftLeaf != null && rightLeaf != null) {
+            if (((TrainSlidingDoorBlock) state.getBlock()).getDoorType() == TrainDoorType.SPLIT) {
+                transformSplitLeaf(leftLeaf, TrainSlidingDoorBlock.getSplitLeafOffset(
+                        blockEntity.getLevel(), blockEntity.getBlockPos(), state, true, value), facing, push);
+                transformSplitLeaf(rightLeaf, TrainSlidingDoorBlock.getSplitLeafOffset(
+                        blockEntity.getLevel(), blockEntity.getBlockPos(), state, false, value), facing, push);
+                return;
+            }
             boolean flip = state.getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT;
             // the renderer draws the left partial first; with a right hinge the partials swap
             transformLeaf(flip ? rightLeaf : leftLeaf, true, flip, facing, push, value);
@@ -163,6 +170,15 @@ public class TrainSlidingDoorVisual extends AbstractBlockEntityVisual<TrainSlidi
         upper.setIdentityTransform()
                 .translate(getVisualPosition())
                 .translate(x, 1 - 1 / 512f, z)
+                .setChanged();
+    }
+
+    private void transformSplitLeaf(TransformedInstance leaf, float offset, Direction facing, float push) {
+        leaf.setIdentityTransform()
+                .translate(getVisualPosition())
+                .translate(facing.getStepX() * push, -1 / 512f, facing.getStepZ() * push)
+                .rotateCentered(Mth.DEG_TO_RAD * AngleHelper.horizontalAngle(facing.getClockWise()), Direction.UP)
+                .translate(0, 0, offset)
                 .setChanged();
     }
 
