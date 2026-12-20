@@ -1,3 +1,18 @@
+# 4.0.0-beta.2
+This is a beta, please back up your world before updating. Server and players both need this version.
+
+## New Features
+- Placed doors opened by hand close on their own after 9 seconds, like doors on trains already did.
+- Automatic closing can be turned off per door in its settings screen, for placed doors, trains and elevators.
+
+## Changes
+- Doors on trains and elevators beep before they close on their own.
+- The door settings screen shows fewer sounds at once if it would not fit on the screen.
+- API: extended `TrainDoorBuilder` and the partial model registration.
+
+## Fixes
+- 1.21.1: The addon documentation named the wrong folders for tags and loot tables.
+
 # 4.0.0-beta.1
 This is a beta, please back up your world before updating.
 
