@@ -301,6 +301,8 @@
   "gui.trainutilities.door_settings.warning": "Beep before closing",
   "gui.trainutilities.door_settings.warning.tooltip": "Plays the warning of the closing sound before the door closes: on a departing train or elevator, which waits for it, or when a placed door is closed by redstone or by hand.",
   "gui.trainutilities.door_settings.warning.none": "The selected closing sound has no warning.",
+  "gui.trainutilities.door_settings.auto_close": "Close automatically",
+  "gui.trainutilities.door_settings.auto_close.tooltip": "A door opened by hand closes on its own after 9 seconds, also on trains and elevators. Turned off, it stays open until someone closes it or the train or elevator departs.",
   "gui.trainutilities.door_settings.unknown_sound": "Unknown sound: %s",
   "gui.trainutilities.door_settings.reset": "Default",
   "gui.trainutilities.door_settings.reset.tooltip": "Resets to the defaults of this door type"

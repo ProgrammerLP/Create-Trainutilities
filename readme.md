@@ -36,7 +36,7 @@ Formerly known as **Create: TrainUtilities**. Worlds keep working: the mod id is
 - doors beep before they close, on departing trains and elevators and when placed doors are closed, if the closing sound comes with a warning
 - trains and elevators wait until all their doors are closed before they depart
 - platform screen doors: doors placed right in front of a stopping train door open and close with it
-- auto closing doors
+- doors opened by hand close on their own, can be turned off per door
 - doors can be controlled on all carriages
 - and more!
 

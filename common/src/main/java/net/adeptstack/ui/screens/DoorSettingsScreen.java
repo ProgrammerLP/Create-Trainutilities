@@ -26,7 +26,8 @@ import static net.adeptstack.Main.MOD_ID;
 
 /**
  * Lets players pick the opening and the closing sound of a door. The animation durations follow the sounds.
- * Below the closing sound, players can turn off the warning trains play before their doors close.
+ * Below the closing sound, players can turn off the warning trains play before their doors close, and whether a door
+ * opened by hand closes on its own.
  */
 public class DoorSettingsScreen extends Screen {
 
@@ -69,6 +70,7 @@ public class DoorSettingsScreen extends Screen {
     private int windowHeight;
     private int linkedY;
     private int warningY;
+    private int autoCloseY;
     private Checkbox warningBox;
 
     public DoorSettingsScreen(DoorSettings settings, DoorSettings defaults, Consumer<DoorSettings> onDone) {
@@ -81,11 +83,17 @@ public class DoorSettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        openSection.setOptions(options(true));
-        closeSection.setOptions(options(false));
-
-        windowHeight = TITLE_HEIGHT + openSection.height() + 6 + LINKED_ROW_HEIGHT + 4 + closeSection.height()
-                + 4 + LINKED_ROW_HEIGHT + 6 + BUTTON_HEIGHT + MARGIN;
+        // fewer rows of sounds at once if the window would not fit, Minecraft only guarantees a height of 240
+        for (int rows = MAX_VISIBLE_ROWS; rows > 0; rows--) {
+            openSection.maxRows = rows;
+            closeSection.maxRows = rows;
+            openSection.setOptions(options(true));
+            closeSection.setOptions(options(false));
+            windowHeight = TITLE_HEIGHT + openSection.height() + 6 + LINKED_ROW_HEIGHT + 4 + closeSection.height()
+                    + 4 + 2 * LINKED_ROW_HEIGHT + 6 + BUTTON_HEIGHT + MARGIN;
+            if (windowHeight <= height)
+                break;
+        }
         guiLeft = (width - WINDOW_WIDTH) / 2;
         guiTop = (height - windowHeight) / 2;
 
@@ -107,6 +115,13 @@ public class DoorSettingsScreen extends Screen {
                 value -> settings = settings.withWarning(value));
         addRenderableWidget(warningBox);
         updateWarningBox();
+        y += LINKED_ROW_HEIGHT;
+
+        autoCloseY = y;
+        Checkbox autoCloseBox = labelledCheckbox(guiLeft + MARGIN, y, Component.translatable(LANG + "auto_close"),
+                settings.autoClose(), value -> settings = settings.withAutoClose(value));
+        autoCloseBox.setTooltip(Tooltip.create(Component.translatable(LANG + "auto_close.tooltip")));
+        addRenderableWidget(autoCloseBox);
         y += LINKED_ROW_HEIGHT + 6;
 
         addRenderableWidget(Button.builder(Component.translatable(LANG + "reset"), button -> {
@@ -135,7 +150,7 @@ public class DoorSettingsScreen extends Screen {
         section.gridY = y + HEADER_HEIGHT + 2;
 
         int first = section.scroll * SLOTS_PER_ROW;
-        int last = Math.min(section.options.size(), first + MAX_VISIBLE_ROWS * SLOTS_PER_ROW);
+        int last = Math.min(section.options.size(), first + section.maxRows * SLOTS_PER_ROW);
         for (int i = first; i < last; i++) {
             DoorSoundDefinition option = section.options.get(i);
             int slot = i - first;
@@ -287,6 +302,7 @@ public class DoorSettingsScreen extends Screen {
         guiGraphics.drawString(font, Component.translatable(LANG + "linked"), guiLeft + MARGIN + CHECKBOX_LABEL_X, linkedY + 4, TEXT_COLOR, false);
         guiGraphics.drawString(font, Component.translatable(LANG + "warning"), guiLeft + MARGIN + CHECKBOX_LABEL_X, warningY + 4,
                 warningBox != null && warningBox.active ? TEXT_COLOR : DISABLED_COLOR, false);
+        guiGraphics.drawString(font, Component.translatable(LANG + "auto_close"), guiLeft + MARGIN + CHECKBOX_LABEL_X, autoCloseY + 4, TEXT_COLOR, false);
     }
 
     /** Section name on the left, the selected sound and its duration on the right. */
@@ -314,7 +330,7 @@ public class DoorSettingsScreen extends Screen {
             return;
         int x = guiLeft + MARGIN + GRID_WIDTH + 2;
         int height = section.visibleRows() * SLOT;
-        int thumbHeight = Math.max(4, height * MAX_VISIBLE_ROWS / section.rows());
+        int thumbHeight = Math.max(4, height * section.maxRows / section.rows());
         int thumbY = section.gridY + (height - thumbHeight) * section.scroll / section.maxScroll();
         guiGraphics.fill(x, section.gridY, x + 3, section.gridY + height, 0xFF8B8B8B);
         guiGraphics.fill(x, thumbY, x + 3, thumbY + thumbHeight, 0xFF373737);
@@ -344,6 +360,7 @@ public class DoorSettingsScreen extends Screen {
         private final boolean open;
         private List<DoorSoundDefinition> options = List.of();
         private int scroll;
+        private int maxRows = MAX_VISIBLE_ROWS;
         private int headerY;
         private int gridY;
 
@@ -361,11 +378,11 @@ public class DoorSettingsScreen extends Screen {
         }
 
         private int visibleRows() {
-            return Math.min(rows(), MAX_VISIBLE_ROWS);
+            return Math.min(rows(), maxRows);
         }
 
         private int maxScroll() {
-            return Math.max(0, rows() - MAX_VISIBLE_ROWS);
+            return Math.max(0, rows() - maxRows);
         }
 
         private int height() {

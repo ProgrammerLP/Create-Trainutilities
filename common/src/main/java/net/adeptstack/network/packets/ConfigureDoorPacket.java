@@ -39,7 +39,7 @@ public class ConfigureDoorPacket implements CustomPacketPayload {
     public ConfigureDoorPacket(RegistryFriendlyByteBuf buf) {
         // DoorSettings clamps the durations
         this(buf.readBlockPos(), new DoorSettings(buf.readResourceLocation(), buf.readResourceLocation(),
-                buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt()));
+                buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean()));
     }
 
     public void encode(RegistryFriendlyByteBuf buf) {
@@ -50,6 +50,7 @@ public class ConfigureDoorPacket implements CustomPacketPayload {
         buf.writeVarInt(settings.closeDuration());
         buf.writeBoolean(settings.warning());
         buf.writeVarInt(settings.warningDuration());
+        buf.writeBoolean(settings.autoClose());
     }
 
     @Override

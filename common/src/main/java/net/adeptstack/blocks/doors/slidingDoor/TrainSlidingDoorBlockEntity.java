@@ -114,7 +114,7 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
     }
 
     private void tickAutoClose(BlockState state, boolean open) {
-        if (!open) {
+        if (!open || !getSettings().autoClose()) {
             autoCloseTicks = 0;
             return;
         }

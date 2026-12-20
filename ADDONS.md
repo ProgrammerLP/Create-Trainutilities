@@ -39,7 +39,7 @@ file with Loom:
 
 ```groovy
 dependencies {
-    modImplementation files("libs/create-train-doors-neoforge-4.0.0-beta.1.jar")
+    modImplementation files("libs/create-train-doors-neoforge-4.0.0-beta.2.jar")
 }
 ```
 
@@ -206,13 +206,13 @@ other mods):
 
 | File | Why |
 | --- | --- |
-| `data/minecraft/tags/blocks/doors.json` | treated as a door, e.g. by villagers |
-| `data/minecraft/tags/blocks/mineable/pickaxe.json` | broken quickly with a pickaxe |
-| `data/minecraft/tags/items/doors.json` | the item counts as a door |
-| `data/quark/tags/blocks/non_double_door.json` | Quark does not try to open it as a double door (only matters with Quark) |
-| `data/create/tags/items/contraption_controlled.json` | Create's contraption controls can filter for it |
+| `data/minecraft/tags/block/doors.json` | **required**: without it the door breaks when a train or elevator is disassembled. Also treated as a door, e.g. by villagers |
+| `data/minecraft/tags/block/mineable/pickaxe.json` | broken quickly with a pickaxe |
+| `data/minecraft/tags/item/doors.json` | the item counts as a door |
+| `data/quark/tags/block/non_double_door.json` | Quark does not try to open it as a double door (only matters with Quark) |
+| `data/create/tags/item/contraption_controlled.json` | Create's contraption controls can filter for it |
 
-For example `data/minecraft/tags/blocks/doors.json`:
+For example `data/minecraft/tags/block/doors.json`:
 
 ```json
 {
@@ -227,7 +227,7 @@ For example `data/minecraft/tags/blocks/doors.json`:
 
 ### Loot table, without datagen
 
-`data/myaddon/loot_tables/blocks/door_my_train.json`:
+`data/myaddon/loot_table/blocks/door_my_train.json`:
 
 ```json
 {
@@ -287,6 +287,9 @@ configured do not warn:
 ```
 
 With `DoorSettings` that is `new DoorSettings(openSound, closeSound, 42, 45, true, 40)`.
+
+Doors opened by hand close on their own after 9 seconds, players can turn that off in the settings screen. For a door
+that starts with it turned off, add `.withAutoClose(false)` to its `DoorSettings`.
 
 You can also use a built-in sound, e.g. `ResourceLocation.fromNamespaceAndPath("trainutilities", "ice")` with 39 and 60 ticks.
 All built-in sounds and their lengths are listed in [DOOR_SOUNDS.md](DOOR_SOUNDS.md#built-in-sounds).
