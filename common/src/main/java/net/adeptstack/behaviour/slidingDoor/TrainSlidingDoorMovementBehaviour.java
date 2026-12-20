@@ -46,7 +46,7 @@ import java.util.List;
 public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
 
     /** Ticks a door may stay open where it should not be, e.g. opened by hand, before it closes on its own. */
-    private static final int AUTO_CLOSE_TICKS = 180;
+    public static final int AUTO_CLOSE_TICKS = 180;
     private static final String OPEN = "Open";
     private static final String OPEN_TICKS = "OpenTicks";
     /** Remaining ticks of the warning before the door closes. */

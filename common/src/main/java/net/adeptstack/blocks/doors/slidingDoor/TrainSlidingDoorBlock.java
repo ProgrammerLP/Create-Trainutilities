@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
 
 public class TrainSlidingDoorBlock extends SlidingDoorBlock {
 
@@ -104,13 +106,29 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
                     door.holdForWarning(TrainSlidingDoorBlockEntity.WarningCause.HAND);
                 return InteractionResult.sidedSuccess(pLevel.isClientSide());
             }
-            return super.useWithoutItem(pState, pLevel, pPos, pPlayer, pHit);
+            InteractionResult result = super.useWithoutItem(pState, pLevel, pPos, pPlayer, pHit);
+            // opened by hand: closes on its own. The other door of a double door comes through here as well.
+            if (!pLevel.isClientSide() && !pState.getValue(OPEN)
+                    && pLevel.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door)
+                door.startAutoClose();
+            return result;
         } else {
             if (pLevel.isClientSide) {
                 ClientWrapper.openDoorSettingsScreen(pPos, pState);
             }
             return InteractionResult.SUCCESS;
         }
+    }
+
+    @Override
+    public void setOpen(@Nullable Entity entity, Level level, BlockState state, BlockPos pos, boolean open) {
+        // not used by players: a train in front of a platform door wants it open, even if it already is
+        if (open && !level.isClientSide()) {
+            BlockPos lowerPos = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+            if (level.getBlockEntity(lowerPos) instanceof TrainSlidingDoorBlockEntity door)
+                door.cancelAutoClose();
+        }
+        super.setOpen(entity, level, state, pos, open);
     }
 
     /**
