@@ -52,7 +52,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
     private static final String WARNING_TICKS = "WarningTicks";
     /** Set once the warning is over, the door may close then. */
     private static final String WARNED = "Warned";
-    /** Remaining ticks of the warning of a door a player closed by hand, it closes once they are over. */
+    /** Remaining ticks of the warning of a door closed by hand or on its own, it closes once they are over. */
     private static final String HAND_WARNING_TICKS = "HandWarningTicks";
     /** Players this close to a door hear its warning, squared. Sounds at full volume carry 16 blocks. */
     private static final double WARNING_RANGE_SQR = 32 * 32;
@@ -148,7 +148,7 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
     }
 
     /**
-     * A player closes a train door by hand: like a placed door it warns first, if its closing sound comes with a
+     * A train door is closed by hand, or on its own after a while: like a placed door it warns first, if its closing sound comes with a
      * warning, and closes once the warning is over. Clicking again during the warning closes it right away. The
      * other door of a double door warns and closes along. Server only.
      *
@@ -291,7 +291,8 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
 
     /**
      * Closes a door that has been open for a while although it should not be, e.g. because a player opened it
-     * by hand. Doors in Steam 'n' Rails' manual mode are left as the player left them.
+     * by hand. Doors in Steam 'n' Rails' manual mode are left as the player left them, and so are doors with
+     * automatic closing turned off in their settings.
      */
     private void tickAutoClose(MovementContext context, boolean open, boolean shouldOpen) {
         CompoundTag data = context.data;
@@ -314,8 +315,13 @@ public class TrainSlidingDoorMovementBehaviour implements MovementBehaviour {
                 .get(context.localPos);
         if (info == null || !info.state().hasProperty(DoorBlock.OPEN))
             return;
-        closeDoor(context.localPos, context.contraption, info);
+        // turned off for this door: it stays open until someone closes it or the train departs
+        if (!DoorSettings.readOrDefault(context.blockEntityData, TrainSlidingDoorBlock.getDefaultSettings(info.state())).autoClose())
+            return;
         data.putBoolean(OPEN, false);
+        // warns first, like a door closed by hand
+        if (!holdForHandWarning(context.contraption, context.localPos))
+            closeDoor(context.localPos, context.contraption, info);
     }
 
     private static void closeDoor(BlockPos pos, Contraption contraption, StructureTemplate.StructureBlockInfo info) {

@@ -19,9 +19,11 @@ import org.jetbrains.annotations.Nullable;
  * Trains beep before their doors close, if the closing sound comes with a warning sound. {@code warningDuration} is
  * how long that warning plays, worked out by the client like the other durations, 0 if the closing sound has none.
  * {@code warning} lets players turn the beeping off.
+ * <p>
+ * {@code autoClose}: a door opened by hand closes on its own after a while, placed and on contraptions.
  */
 public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSound, int openDuration, int closeDuration,
-                           boolean warning, int warningDuration) {
+                           boolean warning, int warningDuration, boolean autoClose) {
 
     public static final String NBT_KEY = "DoorSettings";
     public static final int MIN_DURATION = 5;
@@ -34,6 +36,12 @@ public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSou
         openDuration = Mth.clamp(openDuration, MIN_DURATION, MAX_DURATION);
         closeDuration = Mth.clamp(closeDuration, MIN_DURATION, MAX_DURATION);
         warningDuration = Mth.clamp(warningDuration, 0, MAX_DURATION);
+    }
+
+    /** Settings with automatic closing, the default. */
+    public DoorSettings(ResourceLocation openSound, ResourceLocation closeSound, int openDuration, int closeDuration,
+                        boolean warning, int warningDuration) {
+        this(openSound, closeSound, openDuration, closeDuration, warning, warningDuration, true);
     }
 
     /** Settings without a warning before closing. */
@@ -65,16 +73,20 @@ public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSou
 
     /** @return these settings with the sound and animation duration of one direction replaced */
     public DoorSettings with(boolean open, ResourceLocation sound, int duration) {
-        return open ? new DoorSettings(sound, closeSound, duration, closeDuration, warning, warningDuration)
-                : new DoorSettings(openSound, sound, openDuration, duration, warning, warningDuration);
+        return open ? new DoorSettings(sound, closeSound, duration, closeDuration, warning, warningDuration, autoClose)
+                : new DoorSettings(openSound, sound, openDuration, duration, warning, warningDuration, autoClose);
     }
 
     public DoorSettings withWarning(boolean warning) {
-        return new DoorSettings(openSound, closeSound, openDuration, closeDuration, warning, warningDuration);
+        return new DoorSettings(openSound, closeSound, openDuration, closeDuration, warning, warningDuration, autoClose);
     }
 
     public DoorSettings withWarningDuration(int warningDuration) {
-        return new DoorSettings(openSound, closeSound, openDuration, closeDuration, warning, warningDuration);
+        return new DoorSettings(openSound, closeSound, openDuration, closeDuration, warning, warningDuration, autoClose);
+    }
+
+    public DoorSettings withAutoClose(boolean autoClose) {
+        return new DoorSettings(openSound, closeSound, openDuration, closeDuration, warning, warningDuration, autoClose);
     }
 
     public CompoundTag write() {
@@ -85,6 +97,7 @@ public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSou
         tag.putInt("CloseDuration", closeDuration);
         tag.putBoolean("Warning", warning);
         tag.putInt("WarningDuration", warningDuration);
+        tag.putBoolean("AutoClose", autoClose);
         return tag;
     }
 
@@ -108,7 +121,8 @@ public record DoorSettings(ResourceLocation openSound, ResourceLocation closeSou
                 readDuration(tag, "OpenDuration", legacy, defaults.openDuration()),
                 readDuration(tag, "CloseDuration", legacy, defaults.closeDuration()),
                 tag.contains("Warning", Tag.TAG_ANY_NUMERIC) ? tag.getBoolean("Warning") : defaults.warning(),
-                tag.contains("WarningDuration", Tag.TAG_ANY_NUMERIC) ? tag.getInt("WarningDuration") : defaults.warningDuration());
+                tag.contains("WarningDuration", Tag.TAG_ANY_NUMERIC) ? tag.getInt("WarningDuration") : defaults.warningDuration(),
+                tag.contains("AutoClose", Tag.TAG_ANY_NUMERIC) ? tag.getBoolean("AutoClose") : defaults.autoClose());
     }
 
     /** Like {@link #read}, but returns the defaults instead of null. */

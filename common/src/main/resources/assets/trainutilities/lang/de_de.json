@@ -299,6 +299,8 @@
   "gui.trainutilities.door_settings.warning": "Vor dem Schließen piepen",
   "gui.trainutilities.door_settings.warning.tooltip": "Spielt vor dem Schließen die Warnung des Schließ-Sounds: bei einem abfahrenden Zug oder Aufzug, der darauf wartet, oder wenn eine platzierte Tür per Redstone oder von Hand geschlossen wird.",
   "gui.trainutilities.door_settings.warning.none": "Der gewählte Schließ-Sound hat keine Warnung.",
+  "gui.trainutilities.door_settings.auto_close": "Automatisch schließen",
+  "gui.trainutilities.door_settings.auto_close.tooltip": "Eine von Hand geöffnete Tür schließt nach 9 Sekunden von selbst, auch auf Zügen und Aufzügen. Ausgeschaltet bleibt sie offen, bis jemand sie schließt oder der Zug oder Aufzug abfährt.",
   "gui.trainutilities.door_settings.unknown_sound": "Unbekannter Sound: %s",
   "gui.trainutilities.door_settings.reset": "Standard",
   "gui.trainutilities.door_settings.reset.tooltip": "Setzt auf die Werte dieses Türtyps zurück"

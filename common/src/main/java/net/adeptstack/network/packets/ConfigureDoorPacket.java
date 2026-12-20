@@ -34,7 +34,7 @@ public class ConfigureDoorPacket {
     public ConfigureDoorPacket(FriendlyByteBuf buf) {
         // DoorSettings clamps the durations
         this(buf.readBlockPos(), new DoorSettings(buf.readResourceLocation(), buf.readResourceLocation(),
-                buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt()));
+                buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean()));
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -45,6 +45,7 @@ public class ConfigureDoorPacket {
         buf.writeVarInt(settings.closeDuration());
         buf.writeBoolean(settings.warning());
         buf.writeVarInt(settings.warningDuration());
+        buf.writeBoolean(settings.autoClose());
     }
 
     public void apply(Supplier<NetworkManager.PacketContext> contextSupplier) {
