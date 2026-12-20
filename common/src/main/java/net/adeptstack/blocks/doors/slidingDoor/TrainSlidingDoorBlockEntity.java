@@ -3,6 +3,7 @@ package net.adeptstack.blocks.doors.slidingDoor;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlockEntity;
 import com.simibubi.create.content.equipment.clipboard.ClipboardCloneable;
+import net.adeptstack.behaviour.slidingDoor.TrainSlidingDoorMovementBehaviour;
 import net.adeptstack.client.doorSound.DoorSoundPlayer;
 import net.adeptstack.utils.DoorSettings;
 import net.createmod.catnip.animation.LerpedFloat;
@@ -40,6 +41,8 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
     private WarningCause warningCause = WarningCause.REDSTONE;
     /** Server: set while the door closes after its warning, so the block lets the change through. */
     private boolean closingAfterWarning;
+    /** Server: remaining ticks before a door opened by hand closes on its own, 0 if it stays open. */
+    private int autoCloseTicks;
     /** Client: whether the server says the door is warning, synced with the block entity data. */
     private boolean warningSynced;
     /** Client: whether this door plays its warning sound right now. */
@@ -90,9 +93,40 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
 
         if (warningTicks > 0)
             tickWarning(state, open);
+        else if (autoCloseTicks > 0)
+            tickAutoClose(state, open);
 
         if (!open && !wasSettled && animation.settled() && !isVisible(state))
             revealBlockModel();
+    }
+
+    /** Called by the block when a player opened this door by hand: it closes on its own after a while, like on trains. */
+    void startAutoClose() {
+        autoCloseTicks = TrainSlidingDoorMovementBehaviour.AUTO_CLOSE_TICKS;
+        setChanged();
+    }
+
+    /** Called by the block when something else than a player wants this door open, e.g. a train in front of it. */
+    void cancelAutoClose() {
+        autoCloseTicks = 0;
+        setChanged();
+    }
+
+    private void tickAutoClose(BlockState state, boolean open) {
+        if (!open) {
+            autoCloseTicks = 0;
+            return;
+        }
+        if (--autoCloseTicks > 0)
+            return;
+        // held open by redstone: look again later
+        if (SlidingDoorBlock.isDoorPowered(level, worldPosition, state)) {
+            startAutoClose();
+            return;
+        }
+        // both close the double door partner as well
+        if (!holdForWarning(WarningCause.HAND) && state.getBlock() instanceof TrainSlidingDoorBlock door)
+            door.setOpen(null, level, state, worldPosition, false);
     }
 
     /** @return whether the door is warning before it closes, on the server and on clients */
@@ -207,6 +241,8 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
             tag.putInt("WarningTicks", warningTicks);
             tag.putString("WarningCause", warningCause.name());
         }
+        if (!clientPacket && autoCloseTicks > 0)
+            tag.putInt("AutoCloseTicks", autoCloseTicks);
     }
 
     @Override
@@ -217,6 +253,7 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
             warningSynced = tag.getBoolean("Warning");
         } else {
             warningTicks = tag.getInt("WarningTicks");
+            autoCloseTicks = tag.getInt("AutoCloseTicks");
             warningCause = "HAND".equals(tag.getString("WarningCause")) ? WarningCause.HAND : WarningCause.REDSTONE;
         }
     }
