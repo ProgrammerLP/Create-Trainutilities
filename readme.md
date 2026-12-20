@@ -30,9 +30,9 @@ Formerly known as **Create: TrainUtilities**. Worlds keep working: the mod id is
 <br>
 
 ### More Features
-- separate opening and closing sounds, chosen per door (sneak and right click a door)
+- separate opening and closing sounds, chosen per door (sneak and right click a door, also on trains and elevators)
 - the door animation takes exactly as long as its sound
-- copy door settings to other doors with Create's clipboard
+- copy door settings to other doors with Create's clipboard, also on trains and elevators
 - doors beep before they close, on departing trains and elevators and when placed doors are closed, if the closing sound comes with a warning
 - trains and elevators wait until all their doors are closed before they depart
 - platform screen doors: doors placed right in front of a stopping train door open and close with it

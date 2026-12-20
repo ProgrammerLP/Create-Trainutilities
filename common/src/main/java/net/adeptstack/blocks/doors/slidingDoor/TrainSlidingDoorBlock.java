@@ -14,6 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -173,6 +174,14 @@ public class TrainSlidingDoorBlock extends SlidingDoorBlock {
             }
             return InteractionResult.SUCCESS;
         }
+    }
+
+    /** Sneaking with Create's wrench opens the settings too, the same way as on contraptions, instead of picking the door up. */
+    @Override
+    public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+        if (context.getLevel().isClientSide())
+            ClientWrapper.openDoorSettingsScreen(context.getClickedPos(), state);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

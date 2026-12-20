@@ -3,10 +3,14 @@ This is a beta, please back up your world before updating. Server and players bo
 
 ## New Features
 - Placed doors opened by hand close on their own after 9 seconds, like doors on trains already did.
+- Doors on trains and elevators can be configured without disassembling, sneak and right click them like placed doors.
+- Create's clipboard copies and pastes door settings on trains and elevators too.
+- Sneak and right click with Create's wrench opens the door settings everywhere, also on trains for doors in Steam 'n' Rails' special mode.
 - Automatic closing can be turned off per door in its settings screen, for placed doors, trains and elevators.
 
 ## Changes
 - Doors on trains and elevators beep before they close on their own.
+- Create's wrench no longer picks up placed train doors when sneaking, it opens their settings instead.
 - The door settings screen shows fewer sounds at once if it would not fit on the screen.
 - API: extended `TrainDoorBuilder` and the partial model registration.
 

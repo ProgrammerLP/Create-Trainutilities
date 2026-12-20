@@ -4,7 +4,7 @@ Create Train Doors (mod id `trainutilities`) has a Java API for addons that add 
 A door registered through it is a full train door, exactly like the built-in ones:
 
 - opens and closes at stations and elevators, controlled by the station's door controls
-- door settings screen (sneak and right click) with opening and closing sounds
+- door settings screen (sneak and right click, also on trains and elevators) with opening and closing sounds
 - the animation takes as long as the chosen sound plays
 - copying settings from door to door with Create's clipboard
 - trains wait until their doors have finished closing before they depart

@@ -5,8 +5,11 @@ import net.adeptstack.blocks.doors.slidingDoor.TrainSlidingDoorBlockEntity;
 import net.adeptstack.client.doorSound.DoorSoundPlayer;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import net.adeptstack.network.ModNetwork;
+import net.adeptstack.network.packets.ConfigureContraptionDoorPacket;
 import net.adeptstack.network.packets.ConfigureDoorPacket;
 import net.adeptstack.ui.screens.DoorSettingsScreen;
+import net.adeptstack.utils.ContraptionDoorSettings;
+import net.adeptstack.utils.DoorSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.DoorBlock;
@@ -27,6 +30,26 @@ public class ClientWrapper {
             return;
         minecraft.setScreen(new DoorSettingsScreen(door.getSettings(), TrainSlidingDoorBlock.getDefaultSettings(blockState),
                 settings -> ModNetwork.sendToServer(new ConfigureDoorPacket(lowerPos, settings))));
+    }
+
+    /** The same for a door on a train, elevator or other contraption. */
+    public static void openContraptionDoorSettingsScreen(AbstractContraptionEntity entity, BlockPos localPos, BlockState blockState) {
+        BlockPos lowerPos = blockState.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? localPos.below() : localPos;
+        if (!(entity.getContraption().getBlockEntityClientSide(lowerPos) instanceof TrainSlidingDoorBlockEntity door))
+            return;
+        Minecraft.getInstance().setScreen(new DoorSettingsScreen(door.getSettings(), TrainSlidingDoorBlock.getDefaultSettings(blockState),
+                settings -> ModNetwork.sendToServer(new ConfigureContraptionDoorPacket(entity.getId(), lowerPos, settings))));
+    }
+
+    /** See {@link net.adeptstack.network.packets.ContraptionDoorSettingsPacket}. */
+    public static void handleContraptionDoorSettings(int entityId, BlockPos localPos, DoorSettings settings) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || !(minecraft.level.getEntity(entityId) instanceof AbstractContraptionEntity entity)
+                || entity.getContraption() == null)
+            return;
+        ContraptionDoorSettings.store(entity.getContraption(), localPos, settings);
+        if (entity.getContraption().getBlockEntityClientSide(localPos) instanceof TrainSlidingDoorBlockEntity door)
+            door.setContraptionSettings(settings);
     }
 
     /** See {@link net.adeptstack.network.packets.DoorWarningPacket}. */

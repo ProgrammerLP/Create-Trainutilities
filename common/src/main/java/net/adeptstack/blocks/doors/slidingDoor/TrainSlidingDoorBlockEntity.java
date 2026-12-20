@@ -68,6 +68,11 @@ public class TrainSlidingDoorBlockEntity extends SlidingDoorBlockEntity implemen
         notifyUpdate();
     }
 
+    /** Client: for the door of a contraption, whose block entity only exists to be drawn. */
+    public void setContraptionSettings(DoorSettings settings) {
+        this.settings = settings;
+    }
+
     @Override
     public void tick() {
         super.tick();

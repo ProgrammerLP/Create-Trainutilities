@@ -5,10 +5,12 @@
   "minVersion": "0.8",
   "client": [
     "ContraptionBlockChangeClientMixin",
+    "MinecraftAttackMixin",
     "TrainDoorOutlineMixin"
   ],
   "mixins": [
     "ContraptionControlsMovingInteractionMixin",
+    "ContraptionAccessorMixin",
     "TrainDoorHoldMixin",
     "NavigationDoorHoldMixin",
     "ContraptionDeferredUpdatesMixin",
